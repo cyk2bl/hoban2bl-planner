@@ -97,6 +97,21 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 #svg{width:100%;height:100%;display:block;cursor:grab}
 #svg.panning{cursor:grabbing}
 #svg.tool{cursor:crosshair}
+#svg.pantool{cursor:grab}#svg.pantool.panning{cursor:grabbing}#svg.zoomtool{cursor:zoom-in}#svg.zoomtool.zout{cursor:zoom-out}
+.tbar{position:absolute;top:14px;left:14px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:5px;display:flex;flex-direction:column;align-items:center;gap:2px;width:58px}
+.tb{width:48px;min-height:46px;border:none;background:none;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4a4f57;cursor:pointer;font-size:10.5px;font-weight:600;padding:4px 0}
+.tb svg{width:20px;height:20px}.tb:hover{background:#f3f4f6}.tb.on{background:var(--primary-light);color:var(--primary)}
+.tb.sm{min-height:32px}.tb.sm b{font-size:18px;line-height:1;font-weight:500}.tb.sm svg{width:17px;height:17px}
+.tsep{width:34px;height:1px;background:var(--line);margin:4px 0}
+.tzoom{font-size:10.5px;font-weight:700;color:var(--muted);padding:2px 0;font-variant-numeric:tabular-nums}
+.mtools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.mtools button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#4a4f57;cursor:pointer}
+.mtools button svg{width:19px;height:19px}.mtools button.on{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.zrow{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.zrow button{flex:none;height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12.5px;font-weight:600;color:#4a4f57;cursor:pointer}
+.zrow .zpct{flex:1;text-align:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.vmenu .zrow{padding:4px 16px 8px;margin:0;flex-wrap:wrap}.vmenu .zrow button{padding:0 8px}.vmenu .zrow .zsel{flex-basis:100%}.vmenu .vtools{display:flex;gap:4px;padding:4px 16px 6px}.vmenu .vtools button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 0;font-size:11.5px;font-weight:600;color:#4a4f57;cursor:pointer}.vmenu .vtools button.on{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.li.mclick{cursor:pointer}.li.mclick:hover{background:#f6f7f8}
 #v3d{position:absolute;inset:0;display:none;z-index:3;background:#eef0f3}
 .guide{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:rgba(31,35,40,.82);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;pointer-events:none;z-index:5;white-space:nowrap;transition:opacity .25s}
 .guide.hide{opacity:0}
@@ -182,6 +197,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
   .right{position:absolute;left:0;right:0;bottom:54px;width:100%;max-height:55%;z-index:24;border-left:none;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.12);border-radius:14px 14px 0 0;display:none}
   .right.show{display:flex}
   .mini{display:none}
+  .tbar{top:10px;left:auto;right:8px;width:44px;padding:4px}.tb{width:36px;min-height:36px}.tb span{display:none}.tb.sm{min-height:30px}.tzoom{font-size:9.5px}
   .mobclose{display:flex}
   .zoom{bottom:12px;right:10px}
   .vsw{bottom:12px;left:10px;transform:none}
@@ -273,8 +289,17 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
       <section class="tab" id="tab-measure">
         <div class="ph">측정</div>
         <div class="pc">
+          <div class="st">도구</div>
+          <div class="mtools">
+            <button data-tool=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 3l14 8-6 1.6L10 19z" stroke-linejoin="round"/></svg>선택</button>
+            <button data-tool="pan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.4 14.5a1.6 1.6 0 0 1 2.4-2.1L8 13.6"/></svg>이동</button>
+            <button data-tool="zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></svg>확대</button>
+            <button data-tool="measure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg>측정</button>
+          </div>
+          <div class="st">화면 크기</div>
+          <div class="zrow"><button data-zoom="out" title="작게">−</button><span class="zpct">100%</span><button data-zoom="in" title="크게">+</button><button data-zoom="fit">맞춤</button></div>
           <button class="btn" id="bMeasure">자로 재기 시작</button>
-          <p class="small" style="margin:8px 0 10px">켜면 평면에서 끌어서 길이를 잽니다. Shift를 누르면 가로·세로로 똑바로 잽니다.</p>
+          <p class="small" style="margin:8px 0 10px">켜면 평면에서 끌어서 길이를 잽니다. 벽 모서리 가까이 놓으면 끝이 붙고, Shift를 누르면 가로·세로로 똑바로 잽니다. 아래 목록을 누르면 그 측정선으로 화면이 옮겨 갑니다.</p>
           <div id="mlist"></div>
           <button class="btn" id="bMClear">측정선 모두 지우기</button>
         </div>
@@ -306,6 +331,18 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
       <div id="v3d"></div>
       <div class="guide" id="guide">왼쪽 제품에서 가구를 끌어다 놓으세요</div>
       <div class="toast" id="toast"></div>
+      <div class="tbar" id="tbar" role="toolbar" aria-label="도구">
+        <button class="tb on" data-tool="" title="선택·가구 옮기기 (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 3l14 8-6 1.6L10 19z" stroke-linejoin="round"/></svg><span>선택</span></button>
+        <button class="tb" data-tool="pan" title="화면 이동 (H) · 아무 때나 Space 누르고 끌어도 됩니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.4 14.5a1.6 1.6 0 0 1 2.4-2.1L8 13.6"/></svg><span>이동</span></button>
+        <button class="tb" data-tool="zoom" title="돋보기 (Z) · 누르면 확대, Alt 누르고 누르면 축소, 끌면 그 영역만 크게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></svg><span>확대</span></button>
+        <button class="tb" data-tool="measure" title="자로 재기 (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg><span>측정</span></button>
+        <i class="tsep"></i>
+        <button class="tb sm" data-zoom="in" title="크게 (+)"><b>+</b></button>
+        <div class="tzoom zpct" title="화면에 꽉 차게 보던 크기를 100%로 봅니다">100%</div>
+        <button class="tb sm" data-zoom="out" title="작게 (−)"><b>−</b></button>
+        <button class="tb sm" data-zoom="fit" title="화면 맞춤 (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="tb sm" data-zoom="sel" title="선택한 가구로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="8" width="10" height="8" rx="1"/><path d="M3 7V3h4M21 7V3h-4M3 17v4h4M21 17v4h-4"/></svg></button>
+      </div>
       <div class="v3ctl" id="v3ctl">
         <button id="bCamTop">위에서 보기</button>
         <button id="bCamPersp">비스듬히</button>
@@ -584,22 +621,55 @@ function selectType(id) {
 function applyView() {
   const v = S.view;
   world.setAttribute('transform', `translate(${v.x} ${v.y}) scale(${v.k})`);
-  renderDims(); drawMeasures(); renderUI(); drawMini(); updateScaleBar();
+  renderDims(); drawMeasures(); renderUI(); drawMini(); updateScaleBar(); updateZoomLabel();
 }
 function fit() {
   const r = stage.getBoundingClientRect();
   const p = planSize();
-  const pad = 1000;
-  const W = p.w + pad * 2, H = p.h + pad * 2;
-  const k = Math.min(r.width / W, (r.height - 60) / H) || 0.05;
-  S.view = { k, x: (r.width - p.w * k) / 2, y: (r.height - 60 - p.h * k) / 2 + 10 };
-  S.autoFit = true;
+  const tb = $('tbar'), L = (tb && tb.offsetWidth) ? tb.offsetWidth + 16 : 0; // 도구 막대만큼 비움
+  const onRight = tb && tb.offsetLeft > r.width / 2; // 휴대폰에서는 오른쪽에 있음
+  // 치수선 자리(위·왼쪽 약 60px)는 화면 픽셀로 비움: 좁은 화면에서도 잘리지 않게
+  const dl = S.dims ? 62 : 16, dt = S.dims ? 62 : 16, pr = 16, pb = 70;
+  const aw = r.width - L - dl - pr, ah = r.height - dt - pb;
+  const k = Math.min(aw / p.w, ah / p.h) || 0.05;
+  S.view = { k, x: (onRight ? 0 : L) + dl + (aw - p.w * k) / 2, y: dt + (ah - p.h * k) / 2 };
+  S.autoFit = true; S.fitK = k;
   applyView();
 }
 function zoomAt(f, sx, sy) {
   S.autoFit = false;
   const v = S.view, k = Math.max(0.008, Math.min(1.5, v.k * f));
   v.x = sx - (sx - v.x) * (k / v.k); v.y = sy - (sy - v.y) * (k / v.k); v.k = k; applyView();
+}
+// 상자(mm)가 화면에 들어오게 확대·이동
+function zoomToBox(x1, y1, x2, y2, pad) {
+  pad = pad || 600;
+  const r = stage.getBoundingClientRect(), H = r.height - 60;
+  const bw = Math.max(400, x2 - x1 + pad * 2), bh = Math.max(400, y2 - y1 + pad * 2);
+  const k = Math.max(0.008, Math.min(1.5, Math.min(r.width / bw, H / bh)));
+  S.autoFit = false;
+  S.view = { k, x: r.width / 2 - (x1 + x2) / 2 * k, y: H / 2 - (y1 + y2) / 2 * k + 10 };
+  applyView();
+}
+function doZoom(a) {
+  if (S.mode === '3d') return;
+  const r = stage.getBoundingClientRect();
+  if (a === 'in') zoomAt(1.25, r.width / 2, r.height / 2);
+  else if (a === 'out') zoomAt(0.8, r.width / 2, r.height / 2);
+  else if (a === 'fit') fit();
+  else if (a === 'sel') {
+    const it = selItem(); if (!it) { toast('먼저 가구를 하나 고르세요', 1600); return; }
+    const P4 = corners(it); zoomToBox(Math.min(...P4.map(p => p.x)), Math.min(...P4.map(p => p.y)), Math.max(...P4.map(p => p.x)), Math.max(...P4.map(p => p.y)), 1200);
+  }
+}
+function updateZoomLabel() {
+  const t = S.fitK ? Math.round(S.view.k / S.fitK * 100) + '%' : '100%';
+  document.querySelectorAll('.zpct').forEach(e => e.textContent = t);
+}
+function pickTool(t) {
+  if (S.mode === '3d') setMode('2d');
+  t = t || null;
+  setTool(t && S.tool === t ? null : t);
 }
 function toWorld(cx, cy) { const r = svg.getBoundingClientRect(); return { x: (cx - r.left - S.view.x) / S.view.k, y: (cy - r.top - S.view.y) / S.view.k }; }
 function toScreen(x, y) { return { x: x * S.view.k + S.view.x, y: y * S.view.k + S.view.y }; }
@@ -890,6 +960,8 @@ function renderUI() {
   if (it && !it.hidden && S.mode === '2d' && !S.tool && S.gaps) drawGapGuides(it);
   if (it && !it.hidden && S.mode === '2d' && S.align && drag && drag.type === 'move' && drag.moved) drawAlignLines(it);
   if (S.drawMeasure) drawMeasureOne(uiL, S.drawMeasure, toScreen, 1, true);
+  if (drag && drag.type === 'zoombox' && (Math.abs(drag.ex - drag.sx) > 4 || Math.abs(drag.ey - drag.sy) > 4))
+    el('rect', { x: Math.min(drag.sx, drag.ex), y: Math.min(drag.sy, drag.ey), width: Math.abs(drag.ex - drag.sx), height: Math.abs(drag.ey - drag.sy), fill: 'rgba(181,86,58,.08)', stroke: '#B5563A', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', 'pointer-events': 'none' }, uiL);
   S.calib.forEach(p => { const q = toScreen(p.x, p.y); el('circle', { cx: q.x, cy: q.y, r: 5, fill: '#B5563A', stroke: '#fff', 'stroke-width': 2 }, uiL); });
 }
 function drawMeasureScreen(m, live) {
@@ -911,7 +983,9 @@ function renderMeasures() {
   S.measures.forEach((m, i) => {
     const d = document.createElement('div'); d.className = 'li';
     d.innerHTML = `<span>${i + 1}번 · ${fmt(Math.hypot(m.x2 - m.x1, m.y2 - m.y1))} ${unitLabel()}</span><span class="acts"><button class="ib" title="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`;
-    d.querySelector('button').onclick = () => { S.measures.splice(i, 1); renderMeasures(); };
+    d.classList.add('mclick'); d.title = '눌러서 이 측정선으로 가기';
+    d.onclick = () => { if (S.mode === '3d') setMode('2d'); zoomToBox(Math.min(m.x1, m.x2), Math.min(m.y1, m.y2), Math.max(m.x1, m.x2), Math.max(m.y1, m.y2), 900); };
+    d.querySelector('button').onclick = ev => { ev.stopPropagation(); S.measures.splice(i, 1); renderMeasures(); };
     box.appendChild(d);
   });
 }
@@ -954,6 +1028,8 @@ svg.addEventListener('pointerdown', e => {
   const fEl = e.target.closest && e.target.closest('[data-id]');
   if (S.tool === 'measure' && !spaceDown && e.button === 0) { const s = snapPoint(w, null, e.altKey); S.drawMeasure = { x1: s.x, y1: s.y, x2: s.x, y2: s.y, sa: s.snapped }; drag = { type: 'measure' }; renderUI(); return; }
   if (S.tool === 'calib' && !spaceDown && e.button === 0) { S.calib.push(w); renderUI(); if (S.calib.length === 2) setTimeout(finishCalib, 30); return; }
+  if (S.tool === 'zoom' && !spaceDown && e.button === 0) { const r = svg.getBoundingClientRect(); drag = { type: 'zoombox', sx: e.clientX - r.left, sy: e.clientY - r.top, ex: e.clientX - r.left, ey: e.clientY - r.top, out: e.altKey || e.shiftKey }; return; }
+  if (S.tool === 'pan' && e.button === 0) { drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y }; svg.classList.add('panning'); return; }
   if (e.button === 1 || e.button === 2 || spaceDown) { drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y }; svg.classList.add('panning'); return; }
   if (hEl) {
     const it = selItem();
@@ -986,6 +1062,7 @@ svg.addEventListener('pointermove', e => {
   const w = toWorld(e.clientX, e.clientY);
   const snapOn = !e.altKey;
   const sn = v => snapOn ? Math.round(v / 10) * 10 : v;
+  if (drag.type === 'zoombox') { const r = svg.getBoundingClientRect(); drag.ex = e.clientX - r.left; drag.ey = e.clientY - r.top; renderUI(); return; }
   if (drag.type === 'pan') { S.autoFit = false; S.view.x = drag.vx + e.clientX - drag.sx; S.view.y = drag.vy + e.clientY - drag.sy; applyView(); }
   else if (drag.type === 'measure') {
     const m0 = S.drawMeasure; let q = { x: w.x, y: w.y };
@@ -1029,6 +1106,12 @@ function endPtr(e) {
   svg.classList.remove('panning');
   if (!drag) return;
   const d = drag; drag = null; // 먼저 비워야 다시 그릴 때 정렬 점선이 남지 않음
+  if (d.type === 'zoombox') {
+    const bw = Math.abs(d.ex - d.sx), bh = Math.abs(d.ey - d.sy);
+    if (bw < 12 && bh < 12) zoomAt(d.out ? 1 / 1.6 : 1.6, d.sx, d.sy);
+    else { const a = toWorld(Math.min(d.sx, d.ex) + svg.getBoundingClientRect().left, Math.min(d.sy, d.ey) + svg.getBoundingClientRect().top), b = toWorld(Math.max(d.sx, d.ex) + svg.getBoundingClientRect().left, Math.max(d.sy, d.ey) + svg.getBoundingClientRect().top); zoomToBox(a.x, a.y, b.x, b.y, 0); }
+    renderUI(); return;
+  }
   if (d.type === 'measure') {
     const m = S.drawMeasure; S.drawMeasure = null; hideToast();
     if (m && Math.hypot(m.x2 - m.x1, m.y2 - m.y1) > 30) S.measures.push(m);
@@ -1070,6 +1153,17 @@ document.addEventListener('keydown', e => {
     const n = { ...S.clip, id: uid(), x: S.clip.x + 300, y: S.clip.y + 300 }; S.clip = { ...n };
     S.items.push(n); S.sel = n.id; commit(before); renderAll(); return;
   }
+  if (e.altKey && S.tool === 'zoom') svg.classList.add('zout');
+  if (!ctrl && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === 'v') { pickTool(null); return; }
+    if (k === 'h') { pickTool('pan'); return; }
+    if (k === 'z') { pickTool('zoom'); return; }
+    if (k === 'm') { pickTool('measure'); return; }
+    if (k === 'f') { doZoom('fit'); return; }
+    if (e.key === '+' || e.key === '=') { doZoom('in'); return; }
+    if (e.key === '-' || e.key === '_') { doZoom('out'); return; }
+  }
   if (e.key === 'Escape') { toggleViewMenu(false); if (S.tool) setTool(null); S.sel = null; S.calib = []; renderAll(); hideRightMobile(); return; }
   if (!S.sel) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); return; }
@@ -1078,7 +1172,7 @@ document.addEventListener('keydown', e => {
   const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
   if (mv) { e.preventDefault(); updateSel(it => { it.x += mv[0]; it.y += mv[1]; }); }
 });
-document.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+document.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; if (e.key === 'Alt') svg.classList.remove('zout'); });
 
 /* ========== 왼쪽 패널 ========== */
 let curCat = 'all';
@@ -1239,11 +1333,17 @@ mini.addEventListener('pointerup', () => miniDown = false);
 /* ========== 도구: 측정·축척 맞추기 ========== */
 function setTool(t) {
   S.tool = t; S.calib = []; S.drawMeasure = null;
-  svg.classList.toggle('tool', !!t);
+  svg.classList.toggle('tool', t === 'measure' || t === 'calib');
+  svg.classList.toggle('pantool', t === 'pan'); svg.classList.toggle('zoomtool', t === 'zoom');
+  document.querySelectorAll('[data-tool]').forEach(b => { const on = (b.dataset.tool || '') === (t === 'calib' ? '#' : (t || '')); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   $('bMeasure').classList.toggle('on', t === 'measure');
   $('bMeasure').textContent = t === 'measure' ? '자로 재기 끄기' : '자로 재기 시작';
   $('bCalib').classList.toggle('on', t === 'calib');
-  if (t === 'calib') toast('평면에서 길이를 아는 두 점을 차례로 누르세요', 0); else hideToast();
+  if (t === 'calib') toast('평면에서 길이를 아는 두 점을 차례로 누르세요', 0);
+  else if (t === 'zoom') toast('누르면 확대 · Alt 누르고 누르면 축소 · 끌면 그 영역만 크게', 2600);
+  else if (t === 'pan') toast('끌어서 화면을 옮기세요 (가구는 안 움직여요)', 2000);
+  else hideToast();
+  if (S.sel && (t === 'pan' || t === 'zoom')) { S.sel = null; renderProps(); renderList(); }
   renderUI();
 }
 // 브라우저 prompt() 대신 쓰는 숫자 입력 창 (일부 브라우저·앱 화면에서 prompt가 막힘)
@@ -1326,6 +1426,11 @@ function buildViewMenu() {
     r.onclick = tog; r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
     m.appendChild(r);
   });
+  const tl = { '': '선택', pan: '이동', zoom: '확대', measure: '측정' };
+  m.insertAdjacentHTML('beforeend', '<div class="vsep"></div><div class="vh">화면 · 도구</div>'
+    + '<div class="vtools">' + Object.keys(tl).map(k => `<button data-tool="${k}" class="${(S.tool || '') === k ? 'on' : ''}">${tl[k]}</button>`).join('') + '</div>'
+    + '<div class="zrow"><button data-zoom="out" title="작게">−</button><span class="zpct">100%</span><button data-zoom="in" title="크게">+</button><button data-zoom="fit">맞춤</button><button data-zoom="sel" class="zsel">선택한 가구로 가기</button></div>');
+  updateZoomLabel();
 }
 function toggleViewMenu(show) {
   const m = $('vmenu'), on = show === undefined ? !m.classList.contains('show') : show;
@@ -1447,6 +1552,7 @@ function setMode(m) {
   $('v3ctl').style.display = m === '3d' ? 'flex' : 'none';
   document.querySelector('.scalebar').style.visibility = m === '3d' ? 'hidden' : '';
   ['bZin', 'bZout', 'bFit'].forEach(id => $(id).style.display = m === '3d' ? 'none' : '');
+  $('tbar').style.display = m === '3d' ? 'none' : '';
   if (m === '3d') { setTool(null); build3D(); } else if (R3) { R3.running = false; }
   renderUI(); renderProps();
 }
@@ -1637,7 +1743,11 @@ function bind() {
   $('opacity').oninput = () => { S.opacity = $('opacity').value / 100; $('opacityV').textContent = $('opacity').value + '%'; planL.setAttribute('opacity', S.opacity); };
   $('chkGrid').onchange = () => setView('grid', $('chkGrid').checked);
   $('bView').onclick = e => { e.stopPropagation(); toggleViewMenu(); };
-  $('vmenu').onclick = e => e.stopPropagation();
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    const z = e.target.closest('[data-zoom]'); if (z) { doZoom(z.dataset.zoom); return; }
+    const t = e.target.closest('[data-tool]'); if (t) { pickTool(t.dataset.tool); }
+  });
   document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.vwrap'))) toggleViewMenu(false); });
   $('chkDims').onchange = () => setView('dims', $('chkDims').checked);
   $('chkNames').onchange = () => setView('names', $('chkNames').checked);

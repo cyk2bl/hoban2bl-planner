@@ -172,6 +172,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 .vr.on .sw{background:var(--primary)}.vr.on .sw::after{left:16px}
 .vmenu .vsep{height:1px;background:var(--line);margin:6px 0}
+.inch{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.inch button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;color:#4a4f57;cursor:pointer;font-variant-numeric:tabular-nums}.inch button.on{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
 .rsl{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}.rsl label{display:flex;align-items:flex-start;gap:9px;padding:7px 4px;font-size:13px;cursor:pointer;border-radius:7px}.rsl label:hover{background:#f6f7f8}.rsl input{margin-top:2px;accent-color:var(--primary);width:16px;height:16px;flex:none}.rsl small{display:block;color:var(--muted);font-size:11.5px}.rsl .all{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}.btn.warn{background:#c2410c;border-color:#c2410c;color:#fff}
 .askbg{position:fixed;inset:0;background:rgba(20,22,25,.35);z-index:100;display:flex;align-items:center;justify-content:center}
 .ask{background:#fff;border-radius:14px;padding:20px 22px;width:min(340px,90vw);box-shadow:0 12px 40px rgba(0,0,0,.2)}
@@ -392,6 +393,7 @@ const CATALOG = [
   { kind: 'sofaL', cat: 'living', name: '코너 소파', w: 2600, d: 1800, h: 800, color: '#a9b3a0' },
   { kind: 'ctable', cat: 'living', name: '거실 테이블', w: 1200, d: 600, h: 400, color: '#8a6a4f' },
   { kind: 'tv', cat: 'living', name: 'TV장', w: 1800, d: 450, h: 450, color: '#6f5643' },
+  { kind: 'walltv', cat: 'living', name: '벽걸이 TV 55인치', w: 1240, d: 60, h: 720, color: '#1f2328', inch: 55, kw: '티비 텔레비전 tv 벽걸이' },
   { kind: 'rug', cat: 'living', name: '러그', w: 2000, d: 1400, h: 10, color: '#e4ddd2' },
   { kind: 'bedK', cat: 'bed', name: '킹 침대', w: 1800, d: 2100, h: 450, color: '#eee6d8' },
   { kind: 'bedQ', cat: 'bed', name: '퀸 침대', w: 1600, d: 2050, h: 450, color: '#eee6d8' },
@@ -425,6 +427,20 @@ const CATALOG = [
   { kind: 'crib', cat: 'etc', name: '아기침대', w: 700, d: 1200, h: 900, color: '#f1e7d3' },
   { kind: 'doghouse', cat: 'etc', name: '강아지 집', w: 600, d: 500, h: 500, color: '#d9a46c' }
 ];
+// 벽걸이 TV: 인치 → 크기 (16:9 화면 + 테두리 8mm, 두께는 벽 브래킷 포함 60mm)
+const TV_INCHES = [55, 65, 75, 77, 83, 85, 98, 100];
+function tvSize(inch) {
+  const dg = inch * 25.4, k = Math.sqrt(16 * 16 + 9 * 9);
+  return { w: Math.round(dg * 16 / k + 16), h: Math.round(dg * 9 / k + 16), diag: Math.round(dg) };
+}
+const TV_CENTER = 1100; // 바닥에서 화면 가운데까지 기본 높이 (소파에 앉은 눈높이 근처)
+function applyInch(it, inch) {
+  const s = tvSize(inch), oldCenter = (it.elev != null ? it.elev + it.h / 2 : TV_CENTER);
+  const auto = !it.name || /^벽걸이 TV( \d+인치)?$/.test(it.name);
+  it.inch = inch; it.w = s.w; it.h = s.h; it.elev = Math.max(0, Math.round(oldCenter - s.h / 2));
+  if (auto) it.name = `벽걸이 TV ${inch}인치`;
+}
+{ const s = tvSize(55); const c = CATALOG.find(x => x.kind === 'walltv'); c.w = s.w; c.h = s.h; }
 const KIND = Object.fromEntries(CATALOG.map(c => [c.kind, c]));
 const SWATCH = ['#eee6d8', '#cbb59a', '#b08a64', '#8a6a4f', '#5b4636', '#a9b3a0', '#9fb3c8', '#d9dcdf', '#4a4f55', '#f4f5f6'];
 
@@ -518,6 +534,12 @@ function iconSVG(kind, w, d, color, stroke) {
       for (let x = w * .12; x < w * .9; x += w * .1) o += ln(x, d * .15, x + 40, d * .85, .5);
       break;
     }
+    case 'walltv': {
+      o += R(0, d * .45, w, d * .55, color, 4, 1.4); // 화면 (앞쪽)
+      o += R(w * .3, 0, w * .4, d * .45, '#6b7178', 2, .8); // 벽 브래킷
+      o += `<line x1="0" y1="${d}" x2="${w}" y2="${d}" stroke="#5b8def" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+      break;
+    }
     case 'syshanger': {
       // 시스템 행거: 기둥(검정 점) + 위 선반 + 옷봉 + 아래 서랍 한 칸
       const n = Math.max(1, Math.round(w / 800)), sw = w / n;
@@ -559,6 +581,7 @@ function iconSVG(kind, w, d, color, stroke) {
   return o;
 }
 function cardSVG(c) {
+  if (c.kind === 'walltv') { const p = c.w * .08; return `<svg xmlns="${SVGNS}" viewBox="${-p} ${-p} ${c.w + 2 * p} ${c.h + 2 * p}"><rect width="${c.w}" height="${c.h}" rx="14" fill="#1f2328"/><rect x="18" y="18" width="${c.w - 36}" height="${c.h - 36}" fill="#3a4552"/><path d="M${c.w * .55} 18 L${c.w - 18} 18 L${c.w - 18} ${c.h * .45}Z" fill="#56657a" opacity=".6"/><text x="${c.w / 2}" y="${c.h / 2 + 60}" font-size="170" font-weight="700" fill="#cfd6de" text-anchor="middle">55"</text></svg>`; }
   const pad = Math.max(c.w, c.d) * 0.08 + (c.kind.startsWith('dine') ? 380 : 0);
   return `<svg xmlns="${SVGNS}" viewBox="${-pad} ${-pad} ${c.w + 2 * pad} ${c.d + 2 * pad}">${iconSVG(c.kind, c.w, c.d, c.color)}</svg>`;
 }
@@ -910,7 +933,8 @@ function overlap(a, b) {
 }
 function overlapSet() {
   const set = new Set(), vis = S.items.filter(i => !i.hidden && i.kind !== 'rug');
-  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) if (overlap(vis[i], vis[j])) { set.add(vis[i].id); set.add(vis[j].id); }
+  const zr = i => [i.elev || 0, (i.elev || 0) + (i.h || 0)], zHit = (a, b) => { const A = zr(a), B = zr(b); return A[0] < B[1] - 1 && B[0] < A[1] - 1; }; // 벽걸이 TV 아래 TV장은 안 겹침
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) if (zHit(vis[i], vis[j]) && overlap(vis[i], vis[j])) { set.add(vis[i].id); set.add(vis[j].id); }
   return set;
 }
 function renderFurniture() {
@@ -986,6 +1010,7 @@ function renderUI() {
   }
   // 측정 중인 선/보정 점
   if (it && !it.hidden && S.mode === '2d' && !S.tool && S.gaps) drawGapGuides(it);
+  if (it && !it.hidden && S.mode === '2d' && it.kind === 'walltv') drawTvView(it);
   if (it && !it.hidden && S.mode === '2d' && S.align && drag && drag.type === 'move' && drag.moved) drawAlignLines(it);
   if (S.drawMeasure) drawMeasureOne(uiL, S.drawMeasure, toScreen, 1, true);
   if (drag && drag.type === 'zoombox' && (Math.abs(drag.ex - drag.sx) > 4 || Math.abs(drag.ey - drag.sy) > 4))
@@ -1025,6 +1050,7 @@ function addItem(kind, x, y) {
   const before = snap();
   if (x == null) { const r = stage.getBoundingClientRect(); const w = toWorld(r.left + r.width / 2, r.top + r.height / 2); x = w.x; y = w.y; }
   const it = { id: uid(), kind, name: c.name, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, w: c.w, d: c.d, h: c.h, rot: 0, color: c.color };
+  if (kind === 'walltv') applyInch(it, c.inch || 55);
   S.items.push(it); S.sel = it.id; commit(before); renderAll(); showRight();
 }
 function selItem() { return S.items.find(i => i.id === S.sel); }
@@ -1213,9 +1239,9 @@ function buildCatalog() {
   });
   const q = $('search').value.trim();
   const box = $('catalog'); box.innerHTML = '';
-  CATALOG.filter(c => (curCat === 'all' || c.cat === curCat) && (!q || c.name.includes(q))).forEach(c => {
+  CATALOG.filter(c => (curCat === 'all' || c.cat === curCat) && (!q || (c.name + ' ' + (c.kw || '')).toLowerCase().includes(q.toLowerCase()))).forEach(c => {
     const d = document.createElement('div'); d.className = 'card'; d.draggable = true;
-    d.innerHTML = `<div class="pv">${cardSVG(c)}</div><div class="nm">${c.name}</div><div class="dm">${c.w.toLocaleString()}×${c.d.toLocaleString()}</div>`;
+    d.innerHTML = `<div class="pv">${cardSVG(c)}</div><div class="nm">${c.name}</div><div class="dm">${c.kind === 'walltv' ? '55~100인치 고르기' : c.w.toLocaleString() + '×' + c.d.toLocaleString()}</div>`;
     d.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.kind); e.dataTransfer.effectAllowed = 'copy'; });
     d.addEventListener('click', () => { if (S.mode === '3d') setMode('2d'); addItem(c.kind); if (innerWidth <= 900) closeLeftMobile(); });
     box.appendChild(d);
@@ -1291,6 +1317,7 @@ function renderProps() {
     <div class="f"><label>위치 X (${u})</label><input type="number" id="pX" value="${cv(it.x)}"></div>
     <div class="f"><label>위치 Y (${u})</label><input type="number" id="pY" value="${cv(it.y)}"></div></div>
     <div class="rot"><button id="pRl">⟲ 90°</button><button id="pRr">⟳ 90°</button></div></div>
+    ${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : ''}
     <div class="pg"><div class="pt">색상</div><div class="sw">${SWATCH.map(c => `<button class="swc${c === it.color ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" id="pC" value="${it.color}" title="직접 고르기"></div></div>
     <div class="pg"><div class="acts2"><button class="btn" id="pDup">복제</button><button class="btn" id="pDel" style="color:#c0392b">삭제</button><button class="btn" id="pFront">맨 앞으로</button><button class="btn" id="pBack">맨 뒤로</button></div></div>`;
   const toMm = v => S.unit === 'cm' ? v * 10 : v;
@@ -1306,11 +1333,25 @@ function renderProps() {
   $('pRr').onclick = () => updateSel(it => it.rot = (it.rot + 90) % 360);
   box.querySelectorAll('.swc').forEach(b => b.onclick = () => updateSel(it => it.color = b.dataset.c));
   $('pC').onchange = () => updateSel(it => it.color = $('pC').value);
+  if (it.kind === 'walltv') bindTvProps(toMm);
   $('pDup').onclick = () => dupSel();
   $('pDel').onclick = () => delSel();
   $('pFront').onclick = () => zOrder(true);
   $('pBack').onclick = () => zOrder(false);
   $('pClose').onclick = () => { S.sel = null; renderAll(); hideRightMobile(); };
+}
+function tvPropsHTML(it, u, cv) {
+  const inch = it.inch || 55, s = tvSize(inch), center = (it.elev != null ? it.elev : TV_CENTER - it.h / 2) + it.h / 2;
+  return `<div class="pg"><div class="pt">TV 화면 크기</div>
+    <div class="inch">${TV_INCHES.map(n => `<button data-inch="${n}" class="${n === inch ? 'on' : ''}">${n}"</button>`).join('')}</div>
+    <div class="ig"><div class="f"><label>직접 넣기 (인치)</label><input type="number" id="pInch" min="55" max="120" value="${inch}"></div>
+    <div class="f"><label>화면 가운데 높이 (${u})</label><input type="number" id="pTvC" value="${cv(center)}"></div></div>
+    <p class="small" style="margin-top:6px">${inch}인치 = 대각선 ${s.diag.toLocaleString()}mm · 화면 가로 ${fmt(s.w)} × 세로 ${fmt(s.h)} ${u}<br>권장 시청 거리 약 ${(s.diag * 1.0 / 1000).toFixed(1)}~${(s.diag * 1.5 / 1000).toFixed(1)} m (4K 기준 대각선의 1~1.5배)</p></div>`;
+}
+function bindTvProps(toMm) {
+  document.querySelectorAll('[data-inch]').forEach(b => b.onclick = () => updateSel(it => applyInch(it, +b.dataset.inch)));
+  $('pInch').onchange = () => { const v = Math.round(parseFloat($('pInch').value)); if (!(v >= 55 && v <= 120)) { toast('55~120인치 사이로 넣어 주세요', 1800); return renderProps(); } updateSel(it => applyInch(it, v)); };
+  $('pTvC').onchange = () => { const v = toMm(parseFloat($('pTvC').value)); if (!isFinite(v)) return renderProps(); updateSel(it => it.elev = Math.max(0, Math.min(CEIL - it.h, Math.round(v - it.h / 2)))); };
 }
 function renderPropsLive() {
   const it = selItem(); if (!it || !$('pW')) return;
@@ -1509,6 +1550,24 @@ function buildViewMenu() {
 function toggleViewMenu(show) {
   const m = $('vmenu'), on = show === undefined ? !m.classList.contains('show') : show;
   m.classList.toggle('show', on); $('bView').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+
+/* ========== 벽걸이 TV 시청 거리 (선택했을 때) ========== */
+function drawTvView(it) {
+  const s = tvSize(it.inch || 55), a = it.rot * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+  const W2 = (x, y) => { const lx = x - it.w / 2, ly = y - it.d / 2; return toScreen(it.x + lx * cs - ly * sn, it.y + lx * sn + ly * cs); };
+  const g = el('g', { 'pointer-events': 'none' }, uiL), C = '#7c5cd6';
+  // 화면에서 앞쪽으로 퍼지는 시야 부채꼴 + 1배·1.5배 거리선
+  const near = s.diag, far = s.diag * 1.5, spread = it.w * 0.9;
+  const p0 = W2(0, it.d), p1 = W2(it.w, it.d), f0 = W2(-spread, it.d + far), f1 = W2(it.w + spread, it.d + far);
+  el('path', { d: `M${p0.x} ${p0.y}L${f0.x} ${f0.y}L${f1.x} ${f1.y}L${p1.x} ${p1.y}Z`, fill: 'rgba(124,92,214,.06)', stroke: 'none' }, g);
+  [[near, '가까이 ' + (near / 1000).toFixed(1) + 'm'], [far, '멀리 ' + (far / 1000).toFixed(1) + 'm']].forEach(([dd, txt]) => {
+    const t = dd / far, e = spread * t, q0 = W2(-e, it.d + dd), q1 = W2(it.w + e, it.d + dd);
+    el('line', { x1: q0.x, y1: q0.y, x2: q1.x, y2: q1.y, stroke: C, 'stroke-width': 1.3, 'stroke-dasharray': '6 4' }, g);
+    pill(g, (q0.x + q1.x) / 2, (q0.y + q1.y) / 2, '시청 ' + txt, { size: 10.5, fill: '#fff', stroke: C, color: C });
+  });
+  const m = W2(it.w / 2, it.d + near * 0.45);
+  pill(g, m.x, m.y, `${it.inch || 55}" · 가운데 높이 ${fmt((it.elev || 0) + it.h / 2)}`, { size: 10.5, fill: C, color: '#fff' });
 }
 
 /* ========== 정렬 보조선 (가상의 점선) ========== */
@@ -1789,6 +1848,13 @@ function furniture3D(T, it) {
       [-1, 1].forEach(s => boxAt(0.03, H, 0.03, s * (W / 2 - 0.02), H / 2, 0, dark));
       boxAt(W, 0.03, 0.03, 0, H - 0.05, 0, dark); boxAt(W, 0.03, Dd, 0, 0.05, 0, dark);
       for (let x = -W / 2 + 0.12; x < W / 2 - 0.1; x += 0.12) boxAt(0.05, H * 0.45, Dd * 0.8, x, H * 0.65, 0, mat(['#9fb3c8', '#cbb59a', '#a9b3a0', '#e4ddd2'][Math.round(x * 10 + 50) % 4]));
+      break;
+    }
+    case 'walltv': {
+      const E = M(it.elev != null ? it.elev : TV_CENTER - it.h / 2);
+      boxAt(W * 0.4, H * 0.4, Dd * 0.45, 0, E + H / 2, -Dd / 2 + Dd * 0.225, mat('#6b7178')); // 브래킷
+      boxAt(W, H, Dd * 0.55, 0, E + H / 2, Dd / 2 - Dd * 0.275, base);
+      boxAt(W - 0.018, H - 0.018, 0.004, 0, E + H / 2, Dd / 2 + 0.002, mat('#2c3644'));
       break;
     }
     case 'syshanger': {

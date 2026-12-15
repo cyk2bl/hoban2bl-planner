@@ -172,6 +172,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 .vr.on .sw{background:var(--primary)}.vr.on .sw::after{left:16px}
 .vmenu .vsep{height:1px;background:var(--line);margin:6px 0}
+.rsl{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}.rsl label{display:flex;align-items:flex-start;gap:9px;padding:7px 4px;font-size:13px;cursor:pointer;border-radius:7px}.rsl label:hover{background:#f6f7f8}.rsl input{margin-top:2px;accent-color:var(--primary);width:16px;height:16px;flex:none}.rsl small{display:block;color:var(--muted);font-size:11.5px}.rsl .all{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}.btn.warn{background:#c2410c;border-color:#c2410c;color:#fff}
 .askbg{position:fixed;inset:0;background:rgba(20,22,25,.35);z-index:100;display:flex;align-items:center;justify-content:center}
 .ask{background:#fff;border-radius:14px;padding:20px 22px;width:min(340px,90vw);box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .askt{font-weight:800;font-size:15px;margin-bottom:8px}
@@ -184,7 +185,8 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 }
 @media (max-width:900px){
   .title,.hbtn span,.hr #saveText{display:none}
-  .hbtn{min-width:36px}
+  .hbtn{min-width:32px;padding:4px 5px}
+  header{padding:0 8px;gap:4px}.hl,.hc{gap:0}
   .typebar{overflow-x:auto;padding:0 10px}
   .tinfo{display:none}
   .work{flex-direction:column;min-height:0}
@@ -221,6 +223,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
         <button class="hbtn" id="bView" title="화면에 보일 것 고르기" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>보기</span></button>
         <div class="vmenu" id="vmenu" role="menu" aria-label="보기 설정"></div>
       </div>
+      <button class="hbtn" id="bReset" title="처음 열었을 때 상태로 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>초기화</span></button>
       <button class="hbtn" id="bSave" title="배치를 파일로 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg><span>저장</span></button>
       <button class="hbtn" id="bLoad" title="저장한 파일 불러오기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 21h14"/></svg><span>불러오기</span></button>
       <button class="hbtn" id="bPng" title="현재 평면을 그림으로 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span>이미지 저장</span></button>
@@ -1346,6 +1349,52 @@ function setTool(t) {
   if (S.sel && (t === 'pan' || t === 'zoom')) { S.sel = null; renderProps(); renderList(); }
   renderUI();
 }
+// 초기화: 무엇을 되돌릴지 골라서 처음 상태로
+function askReset() {
+  return new Promise(res => {
+    const n = S.items.length;
+    const bg = document.createElement('div'); bg.className = 'askbg';
+    bg.innerHTML = `<div class="ask" role="dialog" aria-label="초기화"><div class="askt">처음 상태로 되돌리기</div>
+      <div class="askm">되돌릴 것을 고르세요. 지금 보는 타입은 <b>${S.type.label}</b> 입니다.</div>
+      <div class="rsl">
+        <label><input type="checkbox" data-k="items" checked><span>놓은 가구 지우기<small>${S.type.label}에 놓은 가구 ${n}개 (실행 취소로 되돌릴 수 있어요)</small></span></label>
+        <label><input type="checkbox" data-k="meas" checked><span>자로 잰 선 지우기<small>측정선 ${S.measures.length}개</small></span></label>
+        <label><input type="checkbox" data-k="scale" checked><span>축척 원래대로<small>축척 맞추기로 바꾼 값을 전열 도면 기준으로</small></span></label>
+        <label><input type="checkbox" data-k="view" checked><span>보기 설정 기본값으로<small>모눈·치수·점선 켜고 끄기, 단위, 화면 맞춤</small></span></label>
+        <label class="all"><input type="checkbox" data-k="all"><span>모든 타입에 적용 (66A~99B 전부)<small>다른 타입의 가구는 실행 취소로 되돌릴 수 없어요. 먼저 '저장'으로 파일을 받아 두세요.</small></span></label>
+      </div>
+      <div class="askb"><button class="btn" data-a="no">취소</button><button class="btn warn" data-a="ok">초기화</button></div></div>`;
+    document.body.appendChild(bg);
+    const done = v => { bg.remove(); res(v); };
+    bg.addEventListener('click', e => {
+      const a = e.target.dataset && e.target.dataset.a;
+      if (e.target === bg || a === 'no') done(null);
+      else if (a === 'ok') { const o = {}; bg.querySelectorAll('input[data-k]').forEach(i => o[i.dataset.k] = i.checked); done(o); }
+    });
+    bg.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') done(null); });
+    setTimeout(() => bg.querySelector('[data-a="no"]').focus(), 30);
+  });
+}
+async function doReset() {
+  const o = await askReset(); if (!o) return;
+  if (!o.items && !o.meas && !o.scale && !o.view) { toast('고른 것이 없어서 그대로 뒀어요', 1800); return; }
+  setTool(null);
+  if (o.items) {
+    if (o.all) D.types.forEach(t => { if (t.id !== S.type.id) localStorage.removeItem(LS + t.id); });
+    if (S.items.length) { const before = snap(); S.items = []; S.sel = null; commit(before); }
+  }
+  if (o.meas) S.measures = [];
+  if (o.scale) { (o.all ? D.types : [S.type]).forEach(t => localStorage.removeItem(LS + 'scale:' + t.id)); if (R3) R3.typeId = null; }
+  if (o.view) {
+    localStorage.removeItem(LS + 'view'); loadView(); buildViewMenu();
+    Object.entries({ grid: 'chkGrid', dims: 'chkDims', names: 'chkNames', snap: 'chkSnap' }).forEach(([k, id]) => { if ($(id)) $(id).checked = S[k]; });
+    if (S.unit !== 'mm' && $('bMm')) $('bMm').click();
+    if ($('opacity')) { $('opacity').value = 100; $('opacity').oninput(); }
+    if (S.mode === '3d') setMode('2d');
+  }
+  renderPlan(); updatePlanTab(); fit(); renderAll(); save();
+  toast(o.all ? '모든 타입을 처음 상태로 되돌렸어요' : `${S.type.label}을(를) 처음 상태로 되돌렸어요`, 2400);
+}
 // 브라우저 prompt() 대신 쓰는 숫자 입력 창 (일부 브라우저·앱 화면에서 prompt가 막힘)
 function askNumber(title, msg, def) {
   return new Promise(res => {
@@ -1733,6 +1782,7 @@ function bind() {
   $('bLoad').onclick = () => $('fileIn').click();
   $('fileIn').onchange = e => { if (e.target.files[0]) loadJSON(e.target.files[0]); e.target.value = ''; };
   $('bPng').onclick = () => { if (S.mode === '3d' && R3) { R3.renderer.render(R3.scene, R3.cam); R3.renderer.domElement.toBlob(b => download(`2BL_가구배치_${S.type.id}_3D.png`, b)); } else savePNG(); };
+  $('bReset').onclick = doReset;
   $('bNew').onclick = () => { if (!S.items.length) return; if (!confirm(`${S.type.label}에 놓은 가구 ${S.items.length}개를 모두 지울까요?\n(실행 취소로 되돌릴 수 있어요)`)) return; const before = snap(); S.items = []; S.sel = null; commit(before); renderAll(); };
   document.querySelectorAll('.ritem').forEach(b => b.onclick = () => {
     if (innerWidth <= 900 && b.classList.contains('on') && !$('left').classList.contains('closed')) { closeLeftMobile(); return; }

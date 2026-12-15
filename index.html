@@ -4115,6 +4115,8 @@ const CATALOG = [
   { kind: 'drawer', cat: 'storage', name: '서랍장', w: 800, d: 450, h: 800, color: '#cdb79a' },
   { kind: 'cabinet', cat: 'storage', name: '수납장', w: 1000, d: 400, h: 900, color: '#c9c2b8' },
   { kind: 'hanger', cat: 'storage', name: '행거', w: 1200, d: 500, h: 1700, color: '#8d969e' },
+  { kind: 'syshanger', cat: 'storage', name: '시스템 행거', w: 1600, d: 500, h: 2100, color: '#c9ccd0' },
+  { kind: 'builtin', cat: 'storage', name: '선택형 붙박이장', w: 2400, d: 600, h: 2250, color: '#ece6dc' },
   { kind: 'washer', cat: 'appl', name: '세탁기', w: 686, d: 750, h: 990, color: '#eef0f2' },
   { kind: 'dryer', cat: 'appl', name: '건조기', w: 686, d: 750, h: 990, color: '#e4e7ea' },
   { kind: 'styler', cat: 'appl', name: '스타일러', w: 445, d: 585, h: 1850, color: '#4a4f55' },
@@ -4215,6 +4217,29 @@ function iconSVG(kind, w, d, color, stroke) {
     case 'hanger': {
       o += R(0, 0, w, d, 'none', 4, 1.2) + ln(0, d / 2, w, d / 2, .9);
       for (let x = w * .12; x < w * .9; x += w * .1) o += ln(x, d * .15, x + 40, d * .85, .5);
+      break;
+    }
+    case 'syshanger': {
+      // 시스템 행거: 기둥(검정 점) + 위 선반 + 옷봉 + 아래 서랍 한 칸
+      const n = Math.max(1, Math.round(w / 800)), sw = w / n;
+      o += R(0, 0, w, d, shade(color, .55), 3, 1.1);
+      o += R(0, 0, w, d * .55, color, 3, .8); // 위 선반(그림에선 뒤쪽 절반)
+      for (let i = 0; i < n; i++) {
+        const x0 = i * sw;
+        if (i === n - 1 && n > 1) { o += R(x0 + 40, d * .08, sw - 80, d * .84, shade(color, -.08), 6); o += ln(x0 + 40, d * .5, x0 + sw - 40, d * .5, .5); }
+        else { o += ln(x0 + 30, d * .5, x0 + sw - 30, d * .5, .95); for (let x = x0 + 70; x < x0 + sw - 50; x += 90) o += ln(x, d * .2, x + 35, d * .8, .45); }
+      }
+      for (let i = 0; i <= n; i++) o += `<rect x="${Math.min(w - 50, Math.max(0, i * sw - 25))}" y="0" width="50" height="50" fill="#3b3f45"/>`;
+      break;
+    }
+    case 'builtin': {
+      // 선택형 붙박이장: 천장까지 붙는 장, 문짝 나눔 + 손잡이(앞=아래쪽)
+      const n = Math.max(1, Math.round(w / 600)), dw = w / n;
+      o += R(0, 0, w, d, color, 2, 1.4);
+      o += `<rect x="0" y="0" width="${w}" height="${d * .14}" fill="${shade(color, -.12)}" ${L} stroke-width=".6"/>`;
+      for (let i = 1; i < n; i++) o += ln(dw * i, d * .14, dw * i, d, .7);
+      for (let i = 0; i < n; i++) { const hx = i % 2 ? dw * i + 70 : dw * (i + 1) - 70; o += `<line x1="${hx}" y1="${d - 160}" x2="${hx}" y2="${d - 40}" ${L} stroke-width="2.2" stroke-linecap="round"/>`; }
+      o += `<line x1="0" y1="${d}" x2="${w}" y2="${d}" ${L} stroke-width="2.4"/>`;
       break;
     }
     case 'washer': case 'dryer': o += R(0, 0, w, d, color, 30, 1.3) + C(w / 2, d * .54, m * .3, kind === 'washer' ? '#cdd8e2' : '#dfe3e6') + R(w * .1, d * .06, w * .8, d * .12, dk, 10); break;
@@ -5216,7 +5241,7 @@ const CLEAR = {
   sofa3: { b: 450 }, sofa2: { b: 450 }, sofa1: { b: 450 }, sofaL: { b: 450 },
   tv: { b: 1500 },
   bedK: { b: 600, l: 600, r: 600 }, bedQ: { b: 600, l: 600, r: 600 }, bedSS: { b: 600, l: 500 }, bedS: { b: 600, l: 500 }, crib: { b: 500 },
-  vanity: { b: 600 }, ward3: { b: 600 }, ward4: { b: 600 }, drawer: { b: 600 }, cabinet: { b: 500 }, shelf: { b: 400 }, hanger: { b: 500 },
+  vanity: { b: 600 }, ward3: { b: 600 }, ward4: { b: 600 }, drawer: { b: 600 }, cabinet: { b: 500 }, shelf: { b: 400 }, hanger: { b: 500 }, syshanger: { b: 600 }, builtin: { b: 600 },
   dine4: { b: 350, t: 350 }, dine6: { b: 350, t: 350 }, dineR: { b: 600, t: 600, l: 600, r: 600 },
   fridge: { b: 900 }, kimchi: { b: 700 }, island: { b: 900, t: 900 },
   desk: { b: 800 }, piano: { b: 700 }, washer: { b: 700 }, dryer: { b: 700 }, styler: { b: 700 }, doghouse: { b: 400 },
@@ -5465,6 +5490,28 @@ function furniture3D(T, it) {
       [-1, 1].forEach(s => boxAt(0.03, H, 0.03, s * (W / 2 - 0.02), H / 2, 0, dark));
       boxAt(W, 0.03, 0.03, 0, H - 0.05, 0, dark); boxAt(W, 0.03, Dd, 0, 0.05, 0, dark);
       for (let x = -W / 2 + 0.12; x < W / 2 - 0.1; x += 0.12) boxAt(0.05, H * 0.45, Dd * 0.8, x, H * 0.65, 0, mat(['#9fb3c8', '#cbb59a', '#a9b3a0', '#e4ddd2'][Math.round(x * 10 + 50) % 4]));
+      break;
+    }
+    case 'syshanger': {
+      const n = Math.max(1, Math.round(W / 0.8)), sw = W / n, metal = mat('#5d6268');
+      for (let i = 0; i <= n; i++) boxAt(0.035, H, 0.035, -W / 2 + Math.min(W - 0.02, Math.max(0.02, i * sw)), H / 2, -Dd / 2 + 0.03, metal);
+      boxAt(W, 0.025, Dd * 0.9, 0, H - 0.25, -Dd * 0.05, light); // 위 선반
+      for (let i = 0; i < n; i++) {
+        const x0 = -W / 2 + i * sw;
+        if (i === n - 1 && n > 1) { boxAt(sw - 0.06, 0.75, Dd * 0.85, x0 + sw / 2, 0.375, 0, base); [0.18, 0.43, 0.68].forEach(y => boxAt(sw * 0.3, 0.02, 0.01, x0 + sw / 2, y, Dd * 0.43, dark)); boxAt(sw - 0.06, 0.025, Dd * 0.9, x0 + sw / 2, 1.3, -Dd * 0.05, light); }
+        else {
+          boxAt(sw - 0.04, 0.025, 0.025, x0 + sw / 2, H - 0.35, 0, metal);
+          for (let x = x0 + 0.1; x < x0 + sw - 0.06; x += 0.09) boxAt(0.04, H * 0.42, Dd * 0.75, x, H - 0.35 - H * 0.21, 0, mat(['#9fb3c8', '#cbb59a', '#a9b3a0', '#e4ddd2', '#5b6b7a'][Math.round((x + 9) * 11) % 5]));
+        }
+      }
+      break;
+    }
+    case 'builtin': {
+      boxAt(W, H, Dd, 0, H / 2, 0, base);
+      const n = Math.max(1, Math.round(W / 0.6)), dw = W / n;
+      for (let i = 1; i < n; i++) boxAt(0.006, H - 0.02, 0.006, -W / 2 + dw * i, H / 2, Dd / 2 + 0.003, dark);
+      for (let i = 0; i < n; i++) { const hx = -W / 2 + (i % 2 ? dw * i + 0.07 : dw * (i + 1) - 0.07); boxAt(0.015, 0.35, 0.02, hx, 1.05, Dd / 2 + 0.012, mat('#8c8f93')); }
+      boxAt(W, 0.08, 0.01, 0, 0.04, Dd / 2 + 0.003, dark); // 걸레받이
       break;
     }
     case 'tv': boxAt(W, H, Dd, 0, H / 2, 0, base); boxAt(W * 0.62, W * 0.62 * 0.58, 0.04, 0, H + W * 0.62 * 0.29 + 0.05, 0, black); break;

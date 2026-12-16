@@ -1,6 +1,6 @@
 # 데이터(평면 그림·축척·3D 벽·치수선)를 만들어 앱 HTML에 넣고 ../index.html 을 만든다.
 # 사용: py build.py [앱html경로=app.html]
-import base64, io, json, sys
+import base64, hashlib, io, json, sys
 from collections import deque
 from pathlib import Path
 import numpy as np
@@ -143,7 +143,11 @@ def main():
     assert "/*__THREE__*/" in html and "/*__PLAN_DATA__*/" in html
     html = html.replace("/*__THREE__*/", three.replace("</script", "<\\/script"), 1)
     html = html.replace("/*__PLAN_DATA__*/", "window.PLAN_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";", 1)
+    assert html.count("__VER__") == 1
+    ver = hashlib.sha256(html.encode()).hexdigest()[:10]  # 열어 둔 옛 화면에 새 버전을 알리는 표시
+    html = html.replace("__VER__", ver)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
+    (ROOT / "version.txt").write_text(ver, encoding="ascii")
     (W / "build_report.txt").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(report))
     print("index.html", round(len(html.encode()) / 1e6, 2), "MB")

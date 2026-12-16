@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import real99
+
 W = Path(__file__).resolve().parent
 ROOT = W.parent
 TYPES = ["66A", "66B", "84A", "84B", "84C", "84D", "84E", "84F", "99A", "99B"]
@@ -112,6 +114,13 @@ def main():
                 a, b = round((p1 - off) * mm_per), round((p2 - off) * mm_per)
                 v = f"{int(m2 - m1):,}"
                 dims.append({"a": [a, -650], "b": [b, -650], "text": v} if ax == "x" else {"a": [-650, a], "b": [-650, b], "text": v})
+        extra = {}
+        if t.startswith("99"):  # 사용자 실측 치수 우선
+            im, walls, dims, real, marks, err = real99.build(t, im, keep, x1, y1, rects)
+            extra = {"real": real, "marks": marks, "geo": "real-202612", "geoPrev": [round(mx, 4), round(my, 4)],
+                     "info": [["아트월 콘센트 높이", "바닥에서 610~735"], ["거실 샷시 아래", "바닥에서 220"], ["거실 샷시 위", "천장에서 70"], ["아일랜드 세로 표기", "295"]]}
+            mx = my = real99.S
+            report.append(f"   {t} 실측 맞춤: 벽 {len(walls)}개, 실측과 차이(mm) {err}")
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=88, method=6)
         ar = areas.get(t, {})
@@ -121,13 +130,16 @@ def main():
             "area": {"전용": ar.get("전용"), "공급": ar.get("공급"), "계약": ar.get("계약")},
             "img": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(),
             "imgW": im.width, "imgH": im.height, "mmPerPxX": round(mx, 4), "mmPerPxY": round(my, 4),
-            "walls": walls, "dims": dims,
-            "note": f"평면 그림: 분양 홈페이지 세대정보 {g}㎡{t[2]} · 치수 기준: 2021.03 사업계획승인 전열설비 평면도(확장형) {SHEET[t]}"
-                    + (" (99B는 해당 도면이 없어 같은 구조인 99㎡A형 치수 적용)" if t == "99B" else ""),
+            "walls": walls, "dims": dims, **extra,
+            "note": f"평면 그림: 분양 홈페이지 세대정보 {g}㎡{t[2]} · 치수 기준: " + (
+                "입주예정자 제공 99타입 실측 치수" + (" · 99A 구조로 잰 값을 같은 구조인 99B에도 적용" if t == "99B" else "") if extra else
+                f"2021.03 사업계획승인 전열설비 평면도(확장형) {SHEET[t]}"),
         })
     data = {"complex": "천안 용곡 일봉산 호반써밋 센트럴파크 2BL", "ceiling": 2300, "types": types}
     html = app.read_text(encoding="utf-8")
     three = (ROOT / "lib" / "three.bundle.js").read_text(encoding="utf-8")
+    assert html.count("/*__PRODUCTS__*/") == 1
+    html = html.replace("/*__PRODUCTS__*/", (W / "products.js").read_text(encoding="utf-8"))
     assert "/*__THREE__*/" in html and "/*__PLAN_DATA__*/" in html
     html = html.replace("/*__THREE__*/", three.replace("</script", "<\\/script"), 1)
     html = html.replace("/*__PLAN_DATA__*/", "window.PLAN_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";", 1)

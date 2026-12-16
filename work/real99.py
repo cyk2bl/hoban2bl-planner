@@ -79,7 +79,7 @@ def build(t, im, keep, x1, y1, rects):
         h(gx(a), gx(b), y, m)
     h(gx(529), gx(535), 416, 90)
     h(gx(664) - 1625, gx(664), 112, 1625, "보일러 앞까지")
-    h(gx(539) - 600, gx(539), 155, 600, "식세기장")
+    h(gx(539) - 600, gx(539), 155, 600, "식세기장"); real[-1]["label"] = "식세기장"
     h(gx(784) - 380, gx(784), 336, 380)
     h(gx(784) - 410, gx(784), 418, 410)
     for a, b, x, m in ((414, 631, 270, 3850), (424, 631, 519, 3700), (437, 631, 705, 3460), (97, 200, 655, 1820),
@@ -89,8 +89,8 @@ def build(t, im, keep, x1, y1, rects):
     v(gy(631) - 440 - 2350, gy(631) - 440, 868, 2350)
     v(gy(356), gy(356) + 410, 779, 410)
     v(q0, q1, 290, FRIDGE, "냉장고장 안쪽")
-    v(i0, i1, 489, ISLAND, "아일랜드 깊이"); real[-1]["keep"] = 1
+    v(i0, i1, 489, ISLAND, "아일랜드 깊이")
     marks = [{"x": round(gx(557)), "y": round(gy(97)), "w": 280, "h": 900, "t": "보일러"},
-             {"x": round(gx(878) - 1540), "y": round(gy(437)), "w": 1540, "h": 670, "t": "붙박이장 자리"},
+             {"x": round(gx(878) - 1540), "y": round(gy(437)), "w": 1540, "h": 670, "t": "붙박이장"},
              {"x": round(ix0), "y": round(iy0), "w": round(ix1 - ix0), "h": round(iy1 - iy0), "ghost": 1}]
     return img, sorted(walls), dims, real, marks, err

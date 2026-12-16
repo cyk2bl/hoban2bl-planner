@@ -101,6 +101,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .tbar{position:absolute;top:14px;left:14px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:5px;display:flex;flex-direction:column;align-items:center;gap:2px;width:58px}
 .tb{width:48px;min-height:46px;border:none;background:none;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4a4f57;cursor:pointer;font-size:10.5px;font-weight:600;padding:4px 0}
 .tb svg{width:20px;height:20px}.tb:hover{background:#f3f4f6}.tb.on{background:var(--primary-light);color:var(--primary)}
+.tb.treal.on{background:#fdeceb;color:#c8372d}
 .tb.sm{min-height:32px}.tb.sm b{font-size:18px;line-height:1;font-weight:500}.tb.sm svg{width:17px;height:17px}
 .tsep{width:34px;height:1px;background:var(--line);margin:4px 0}
 .tzoom{font-size:10.5px;font-weight:700;color:var(--muted);padding:2px 0;font-variant-numeric:tabular-nums}
@@ -202,7 +203,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
   .right{position:absolute;left:0;right:0;bottom:54px;width:100%;max-height:55%;z-index:24;border-left:none;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.12);border-radius:14px 14px 0 0;display:none}
   .right.show{display:flex}
   .mini{display:none}
-  .tbar{top:10px;left:auto;right:8px;width:44px;padding:4px}.tb{width:36px;min-height:36px}.tb span{display:none}.tb.sm{min-height:30px}.tzoom{font-size:9.5px}
+  .tbar{top:10px;left:auto;right:8px;width:44px;padding:4px}.tb{width:36px;min-height:36px}.tb span{display:none}.tb.treal span{display:block;font-size:8.5px;letter-spacing:-.5px;white-space:nowrap}.tb.sm{min-height:30px}.tzoom{font-size:9.5px}
   .mobclose{display:flex}
   .zoom{bottom:12px;right:10px}
   .vsw{bottom:12px;left:10px;transform:none}
@@ -342,6 +343,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
         <button class="tb" data-tool="pan" title="화면 이동 (H) · 아무 때나 Space 누르고 끌어도 됩니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.4 14.5a1.6 1.6 0 0 1 2.4-2.1L8 13.6"/></svg><span>이동</span></button>
         <button class="tb" data-tool="zoom" title="돋보기 (Z) · 누르면 확대, Alt 누르고 누르면 축소, 끌면 그 영역만 크게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></svg><span>확대</span></button>
         <button class="tb" data-tool="measure" title="자로 재기 (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg><span>측정</span></button>
+        <button class="tb treal" id="bReal" aria-pressed="true" title="실제로 잰 빨간 치수선 보이기·숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></svg><span>실치수선</span></button>
         <i class="tsep"></i>
         <button class="tb sm" data-zoom="in" title="크게 (+)"><b>+</b></button>
         <div class="tzoom zpct" title="화면에 꽉 차게 보던 크기를 100%로 봅니다">100%</div>
@@ -680,7 +682,7 @@ function selectType(id) {
   S.type = t; S.items = loadItems(t.id); S.sel = null; S.undo = []; S.redo = []; S.measures = []; S.calib = [];
   setTool(null);
   localStorage.setItem(LS + 'last', t.id);
-  buildTypeBar(); renderPlan(); fit(); renderAll(); updateUndoBtns(); updatePlanTab();
+  syncRealBtn(); buildTypeBar(); renderPlan(); fit(); renderAll(); updateUndoBtns(); updatePlanTab();
   if (S.mode === '3d') build3D();
 }
 
@@ -784,7 +786,6 @@ function drawReal(into, ts, u) {
   const p = planSize(), g = el('g', { 'pointer-events': 'none', 'font-family': 'Pretendard,"Malgun Gothic",sans-serif' }, into);
   (t.marks || []).forEach(m => {
     const a = ts(m.x * p.kx, m.y * p.ky), b = ts((m.x + m.w) * p.kx, (m.y + m.h) * p.ky), w = b.x - a.x, h = b.y - a.y, fs = 10.5 * u;
-    if (m.ghost) { el('rect', { x: a.x, y: a.y, width: w, height: h, fill: 'none', stroke: '#8a8f94', 'stroke-width': u, 'stroke-dasharray': `${3 * u} ${3 * u}` }, g); return; } // 분양 그림 크기
     el('rect', { x: a.x, y: a.y, width: w, height: h, fill: 'rgba(255,224,60,.94)', stroke: '#b58a00', 'stroke-width': u, 'stroke-dasharray': `${4 * u} ${3 * u}` }, g);
     const vert = h > w; if ((vert ? h : w) < m.t.length * fs + 4 || Math.min(w, h) < fs) return;
     const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
@@ -1575,7 +1576,7 @@ const VIEW_OPTS = [
   { h: '평면' },
   { k: 'grid', t: '모눈', s: '1m 큰 칸 · 10cm 작은 칸' },
   { k: 'dims', t: '도면 치수', s: '평면 바깥쪽 치수 (99타입은 실측값)' },
-  { k: 'real', t: '실측 치수 (99타입)', s: '방 안에서 실제로 잰 치수 · 휴대폰은 확대하면 모두 나옴' },
+  { k: 'real', t: '실치수선 (99타입)', s: '방 안에서 실제로 잰 빨간 치수선 · 휴대폰은 확대하면 모두 나옴' },
   { k: 'names', t: '가구 이름', s: '가구 위에 이름 글자' },
   { k: 'tags', t: '가구 크기 꼬리표', s: '선택한 가구의 가로·세로 길이' },
   { k: 'meas', t: '자로 잰 선', s: '측정 메뉴에서 그은 선' },
@@ -1600,7 +1601,13 @@ function setView(k, on) {
   buildViewMenu();
   renderPlan(); renderAll(); applyView();
 }
+// 도구 막대의 실치수선 버튼: 실측값이 있는 타입에서만 보임
+function syncRealBtn() {
+  const b = $('bReal'); b.style.display = S.type && S.type.real ? '' : 'none';
+  b.classList.toggle('on', !!S.real); b.setAttribute('aria-pressed', S.real ? 'true' : 'false');
+}
 function buildViewMenu() {
+  syncRealBtn();
   const m = $('vmenu'); m.innerHTML = '';
   VIEW_OPTS.forEach((o, i) => {
     if (o.h) { if (i) m.insertAdjacentHTML('beforeend', '<div class="vsep"></div>'); m.insertAdjacentHTML('beforeend', `<div class="vh">${o.h}</div>`); return; }
@@ -2030,6 +2037,7 @@ async function checkVer() {
 checkVer(); setInterval(checkVer, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); });
 
+$('bReal').onclick = () => setView('real', !S.real);
 window.__planner = { S, addItem, selectType, setMode, fit, overlapSet, mpp, planSize };
 })();
 </script>

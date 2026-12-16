@@ -782,6 +782,7 @@ function drawReal(into, ts, u) {
   const p = planSize(), g = el('g', { 'pointer-events': 'none', 'font-family': 'Pretendard,"Malgun Gothic",sans-serif' }, into);
   (t.marks || []).forEach(m => {
     const a = ts(m.x * p.kx, m.y * p.ky), b = ts((m.x + m.w) * p.kx, (m.y + m.h) * p.ky), w = b.x - a.x, h = b.y - a.y, fs = 10.5 * u;
+    if (m.ghost) { el('rect', { x: a.x, y: a.y, width: w, height: h, fill: 'none', stroke: '#8a8f94', 'stroke-width': u, 'stroke-dasharray': `${3 * u} ${3 * u}` }, g); return; } // 분양 그림 크기
     el('rect', { x: a.x, y: a.y, width: w, height: h, fill: 'rgba(255,214,0,.2)', stroke: '#b58a00', 'stroke-width': u, 'stroke-dasharray': `${4 * u} ${3 * u}` }, g);
     const vert = h > w; if ((vert ? h : w) < m.t.length * fs + 4 || Math.min(w, h) < fs) return;
     const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
@@ -790,7 +791,7 @@ function drawReal(into, ts, u) {
   t.real.forEach(r => {
     const a = ts(r.a[0] * p.kx, r.a[1] * p.ky), b = ts(r.b[0] * p.kx, r.b[1] * p.ky), L = Math.hypot(b.x - a.x, b.y - a.y), hor = Math.abs(a.y - b.y) < 1;
     const txt = fmt(r.mm), fs = 10.5 * u, tiny = L < txt.length * fs * .62 + fs * 1.1 + 8 * u;
-    if (tiny && live && S.view.k < .07) return; // 멀리서 볼 때는 짧은 치수를 숨김 (확대하면 나옴)
+    if (tiny && live && S.view.k < .07 && !r.keep) return; // 멀리서 볼 때는 짧은 치수를 숨김 (확대하면 나옴)
     el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: REAL_C, 'stroke-width': 1.3 * u }, g);
     const ar = Math.min(6 * u, L / 3), dx = hor ? ar : 0, dy = hor ? 0 : ar, nx = hor ? 0 : ar * .5, ny = hor ? ar * .5 : 0;
     el('path', { d: `M${a.x + dx + nx} ${a.y + dy + ny}L${a.x} ${a.y}L${a.x + dx - nx} ${a.y + dy - ny}M${b.x - dx + nx} ${b.y - dy + ny}L${b.x} ${b.y}L${b.x - dx - nx} ${b.y - dy - ny}`, fill: 'none', stroke: REAL_C, 'stroke-width': 1.3 * u }, g);

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import plan_dims
 import real99
 
 W = Path(__file__).resolve().parent
@@ -76,6 +77,51 @@ def rects(mask):
     return out
 
 
+def clean_label(im):
+    """평면 바깥에 잘린 채 남은 '가변형 벽체' 빨간 점선 글상자를 지운다"""
+    a = np.array(im).astype(int)
+    h, w, _ = a.shape
+    dark = (a < 70).all(axis=2)
+    red = (a[..., 0] > 170) & (a[..., 1] < 110) & (a[..., 2] < 110)
+    for side in ("bottom", "left"):
+        # 글상자가 있는 가장자리 띠에서 빨간 점선이 시작되는 곳을 찾는다
+        if side == "bottom":
+            ys, xs = np.nonzero(red[int(h * .955):]); ys = ys + int(h * .955)
+            if len(xs) > 12:
+                a[max(0, ys.min() - 1):, max(0, xs.min() - 3):xs.max() + 4] = 255
+        else:
+            ys, xs = np.nonzero(red[:, :int(w * .14)])
+            if len(xs) > 12 and h > w:
+                a[max(0, ys.min() - 3):ys.max() + 4, :xs.max() + 4] = 255
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def glyphs(im):
+    """그림 속 번호 동그라미(①②…) 자리: 평면을 뒤집거나 돌려도 숫자는 바로 보이게 다시 찍는 데 쓴다"""
+    a = np.asarray(im).astype(int)
+    m = (a < 105).all(axis=2)
+    h, w = m.shape
+    seen = np.zeros_like(m)
+    out = []
+    for y0, x0 in zip(*np.nonzero(m)):
+        if seen[y0, x0]:
+            continue
+        q = deque([(y0, x0)]); seen[y0, x0] = True; pix = []
+        while q:
+            y, x = q.popleft(); pix.append((y, x))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < h and 0 <= xx < w and m[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True; q.append((yy, xx))
+        p = np.array(pix); (t, l), (b, r) = p.min(0), p.max(0)
+        bw, bh = r - l + 1, b - t + 1
+        if 17 <= bw <= 28 and 17 <= bh <= 28 and abs(bw - bh) <= 4 and .4 < len(pix) / (bw * bh) < .84:
+            c = im.crop((l, t, r + 1, b + 1)); corner = (np.asarray(c).astype(int)[[0, 0, -1, -1], [0, -1, 0, -1]].min(axis=1) > 100).sum()
+            if corner >= 3 and (np.asarray(c).min(axis=2) > 170).sum() > 12:  # 네 귀퉁이는 바닥, 안에는 흰 숫자
+                out.append([int(l) - 1, int(t) - 1, int(bw) + 2, int(bh) + 2])
+    return out
+
+
 def main():
     app = W / (sys.argv[1] if len(sys.argv) > 1 else "app.html")
     anchors = json.loads((W / "anchors.json").read_text(encoding="utf-8"))
@@ -121,6 +167,15 @@ def main():
                      "info": [["아트월 콘센트 높이", "바닥에서 610~735"], ["거실 샷시 아래", "바닥에서 220"], ["거실 샷시 위", "천장에서 70"], ["아일랜드", "2,100 × 750"], ["냉장고장 안쪽", "2,285"]]}
             mx = my = real99.S
             report.append(f"   {t} 실측 맞춤: 벽 {len(walls)}개, 실측과 차이(mm) {err}")
+        else:  # 66·84: 전열 도면 치수 + 평면 그림 환산
+            im, walls, dims, real, msg = plan_dims.build(t, im, keep, x1, y1, rects)
+            extra = {"real": real, "est": 1, "geo": "plan-202612", "geoPrev": [round(mx, 4), round(my, 4)],
+                     "info": [["치수선", "전열 도면 기준"], ["'약' 붙은 값", "평면 그림에서 환산"]]}
+            mx = my = real99.S
+            report.append(f"   {t} 치수선 {len(real)}개(도면값 {sum('ap' not in r for r in real)}), 벽 {len(walls)}개, {msg}")
+        im = clean_label(im)
+        gl = glyphs(im)
+        report.append(f"   {t} 번호 동그라미 {len(gl)}개")
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=88, method=6)
         ar = areas.get(t, {})
@@ -130,10 +185,10 @@ def main():
             "area": {"전용": ar.get("전용"), "공급": ar.get("공급"), "계약": ar.get("계약")},
             "img": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(),
             "imgW": im.width, "imgH": im.height, "mmPerPxX": round(mx, 4), "mmPerPxY": round(my, 4),
-            "walls": walls, "dims": dims, **extra,
+            "walls": walls, "dims": dims, "glyphs": gl, **extra,
             "note": f"평면 그림: 분양 홈페이지 세대정보 {g}㎡{t[2]} · 치수 기준: " + (
-                "입주예정자 제공 99타입 실측 치수" + (" · 99A 구조로 잰 값을 같은 구조인 99B에도 적용" if t == "99B" else "") if extra else
-                f"2021.03 사업계획승인 전열설비 평면도(확장형) {SHEET[t]}"),
+                "입주예정자 제공 99타입 실측 치수" + (" · 99A 구조로 잰 값을 같은 구조인 99B에도 적용" if t == "99B" else "") if t.startswith("99") else
+                f"2021.03 사업계획승인 전열설비 평면도(확장형) {SHEET[t]} · 입주 후 실측이 아니라 실제와 몇 cm 다를 수 있음"),
         })
     data = {"complex": "천안 용곡 일봉산 호반써밋 센트럴파크 2BL", "ceiling": 2300, "types": types}
     html = app.read_text(encoding="utf-8")

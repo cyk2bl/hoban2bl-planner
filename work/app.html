@@ -101,7 +101,11 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .tbar{position:absolute;top:14px;left:14px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:5px;display:flex;flex-direction:column;align-items:center;gap:2px;width:58px}
 .tb{width:48px;min-height:46px;border:none;background:none;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4a4f57;cursor:pointer;font-size:10.5px;font-weight:600;padding:4px 0}
 .tb svg{width:20px;height:20px}.tb:hover{background:#f3f4f6}.tb.on{background:var(--primary-light);color:var(--primary)}
+.turnm{display:none;position:absolute;left:calc(100% + 8px);top:210px;width:172px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:8px;z-index:30}.turnm.show{display:block}
+.turnt{font-size:11px;font-weight:700;color:var(--muted);padding:2px 8px 6px}.turnm small{display:block;font-size:11px;color:var(--muted);padding:6px 8px 2px}
+.turnm button{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;border:none;background:none;border-radius:8px;padding:0 8px;font:inherit;font-size:12.5px;font-weight:600;color:#3d4249;cursor:pointer;text-align:left}.turnm button svg{width:19px;height:19px;flex:none}.turnm button:hover{background:#f3f4f6}.turnm button:disabled{opacity:.4;cursor:default;background:none}
 .tb.treal.on{background:#fdeceb;color:#c8372d}
+#bTurn.on{background:var(--primary-light);color:var(--primary)}
 .tb.sm{min-height:32px}.tb.sm b{font-size:18px;line-height:1;font-weight:500}.tb.sm svg{width:17px;height:17px}
 .tsep{width:34px;height:1px;background:var(--line);margin:4px 0}
 .tzoom{font-size:10.5px;font-weight:700;color:var(--muted);padding:2px 0;font-variant-numeric:tabular-nums}
@@ -203,7 +207,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
   .right{position:absolute;left:0;right:0;bottom:54px;width:100%;max-height:55%;z-index:24;border-left:none;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.12);border-radius:14px 14px 0 0;display:none}
   .right.show{display:flex}
   .mini{display:none}
-  .tbar{top:10px;left:auto;right:8px;width:44px;padding:4px}.tb{width:36px;min-height:36px}.tb span{display:none}.tb.treal span{display:block;font-size:8.5px;letter-spacing:-.5px;white-space:nowrap}.tb.sm{min-height:30px}.tzoom{font-size:9.5px}
+  .tbar{top:10px;left:auto;right:8px;width:44px;padding:4px}.turnm{left:auto;right:calc(100% + 8px);top:150px}.tb{width:36px;min-height:36px}.tb span{display:none}.tb.treal span{display:block;font-size:8.5px;letter-spacing:-.5px;white-space:nowrap}.tb.sm{min-height:30px}.tzoom{font-size:9.5px}
   .mobclose{display:flex}
   .zoom{bottom:12px;right:10px}
   .vsw{bottom:12px;left:10px;transform:none}
@@ -343,7 +347,16 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
         <button class="tb" data-tool="pan" title="화면 이동 (H) · 아무 때나 Space 누르고 끌어도 됩니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.4 14.5a1.6 1.6 0 0 1 2.4-2.1L8 13.6"/></svg><span>이동</span></button>
         <button class="tb" data-tool="zoom" title="돋보기 (Z) · 누르면 확대, Alt 누르고 누르면 축소, 끌면 그 영역만 크게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></svg><span>확대</span></button>
         <button class="tb" data-tool="measure" title="자로 재기 (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg><span>측정</span></button>
-        <button class="tb treal" id="bReal" aria-pressed="true" title="실제로 잰 빨간 치수선 보이기·숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></svg><span>실치수선</span></button>
+        <button class="tb treal" id="bReal" aria-pressed="true" title="방 안 빨간 치수선 보이기·숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></svg><span>실치수선</span></button>
+        <button class="tb treal" id="bTurn" aria-haspopup="true" aria-expanded="false" title="평면도 돌리기·좌우 반전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v4.5h-4.5"/><rect x="9" y="9.5" width="6" height="5" rx=".8"/></svg><span>평면회전</span></button>
+        <div class="turnm" id="turnm" role="group" aria-label="평면도 돌리기">
+          <div class="turnt">평면도 돌리기</div>
+          <button data-turn="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v4.5h4.5"/></svg>왼쪽으로 회전</button>
+          <button data-turn="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v4.5h-4.5"/></svg>오른쪽으로 회전</button>
+          <button data-turn="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.5 3"/><path d="M9 7 3 17h6zM15 7l6 10h-6z"/></svg>좌우 반전</button>
+          <button data-turn="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>처음 방향으로</button>
+          <small id="turnNow"></small>
+        </div>
         <i class="tsep"></i>
         <button class="tb sm" data-zoom="in" title="크게 (+)"><b>+</b></button>
         <div class="tzoom zpct" title="화면에 꽉 차게 보던 크기를 100%로 봅니다">100%</div>
@@ -612,15 +625,103 @@ const unitLabel = () => S.unit;
 function baseMpp(t) { return { x: t.mmPerPxX || t.mmPerPx, y: t.mmPerPxY || t.mmPerPx }; }
 function mpp(t) {
   t = t || S.type;
-  try { const o = JSON.parse(localStorage.getItem(LS + 'scale:' + t.id)); if (o && o.x > 0 && o.y > 0) return o; } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem(LS + 'scale:' + t.id)); if (o && o.x > 0 && o.y > 0) return t.o && t.o.r % 2 ? { x: o.y, y: o.x } : o; } catch (e) {}
   return baseMpp(t);
 }
 function planSize(t) { t = t || S.type; const m = mpp(t), b = baseMpp(t); return { w: t.imgW * m.x, h: t.imgH * m.y, kx: m.x / b.x, ky: m.y / b.y }; }
 
+/* ========== 평면 회전·좌우 반전 ==========
+   o = { f: 좌우 반전(먼저), r: 오른쪽으로 90° 돌린 횟수(나중) }. 저장 자료는 항상 원래 방향이고 화면에 쓸 때만 바꾼다. */
+const NO_TURN = { f: 0, r: 0 };
+function getTurn(id) { try { const o = JSON.parse(localStorage.getItem(LS + 'turn:' + id)); if (o) return { f: o.f ? 1 : 0, r: ((o.r | 0) % 4 + 4) % 4 }; } catch (e) {} return NO_TURN; }
+// 원래 방향의 점(W×H 평면) → 돌린 방향의 점
+function turnPt(x, y, o, W, H) { if (o.f) x = W - x; for (let i = 0; i < o.r; i++) { [x, y] = [H - y, x]; [W, H] = [H, W]; } return [x, y]; }
+function unturnPt(x, y, o, W, H) { // W×H 는 원래 방향 크기
+  if (o.r % 2) [W, H] = [H, W];
+  for (let i = 0; i < o.r; i++) { [x, y] = [y, W - x]; [W, H] = [H, W]; }
+  return [o.f ? W - x : x, y];
+}
+function turnItems(items, from, to, t) {
+  from = from || NO_TURN; to = to || NO_TURN; if (from.f === to.f && from.r === to.r) return items;
+  const p = planSize(baseType(t || S.type));
+  return items.map(i => {
+    let [x, y] = unturnPt(i.x, i.y, from, p.w, p.h), rot = i.rot - from.r * 90, flip = !!i.flip;
+    if (from.f !== to.f) { flip = !flip; rot = -rot; } // 거울에 비추면 각도 방향도 반대
+    [x, y] = turnPt(x, y, to, p.w, p.h); rot += to.r * 90;
+    const n = { ...i, x, y, rot: ((rot % 360) + 360) % 360 }; if (flip) n.flip = true; else delete n.flip;
+    return n;
+  });
+}
+const baseType = t => D.types.find(x => x.id === t.id) || t;
+const turnCache = {};
+function turnedType(b, o) {
+  if (!o.f && !o.r) return b;
+  const key = b.id + o.f + o.r; if (turnCache[key]) return turnCache[key];
+  const m = baseMpp(b), W = b.imgW * m.x, H = b.imgH * m.y, odd = o.r % 2;
+  const P = q => turnPt(q[0], q[1], o, W, H).map(Math.round);
+  const box = (x, y, w, h) => { const a = P([x, y]), c = P([x + w, y + h]); return [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.abs(a[0] - c[0]), Math.abs(a[1] - c[1])]; };
+  const seg = s => { let a = P(s.a), c = P(s.b); if (a[0] + a[1] > c[0] + c[1]) [a, c] = [c, a]; return { ...s, a, b: c }; };
+  const t = { ...b, o, img: '', imgW: odd ? b.imgH : b.imgW, imgH: odd ? b.imgW : b.imgH, mmPerPxX: odd ? m.y : m.x, mmPerPxY: odd ? m.x : m.y,
+    walls: b.walls.map(w => box(...w)), real: b.real && b.real.map(seg), marks: b.marks && b.marks.map(k => { const r = box(k.x, k.y, k.w, k.h); return { ...k, x: r[0], y: r[1], w: r[2], h: r[3] }; }),
+    // 바깥 치수줄은 돌린 뒤에도 늘 위쪽·왼쪽에
+    dims: (b.dims || []).map(d => { const s = seg(d), hor = Math.abs(s.a[1] - s.b[1]) < 1; return { ...s, a: hor ? [s.a[0], -650] : [-650, s.a[1]], b: hor ? [s.b[0], -650] : [-650, s.b[1]] }; }) };
+  return turnCache[key] = t;
+}
+// 그림도 같은 방향으로 돌려 둔다 (번호 동그라미는 바로 보이게 다시 찍음)
+function turnImg(t) {
+  if (!t.o || t.img) return Promise.resolve();
+  return t.imgJob = t.imgJob || new Promise((ok, no) => {
+    const b = baseType(t), im = new Image(); im.onerror = no;
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = t.imgW; c.height = t.imgH; const x = c.getContext('2d'), W = b.imgW, H = b.imgH;
+      const z = turnPt(0, 0, t.o, W, H), e = turnPt(1, 0, t.o, W, H), f = turnPt(0, 1, t.o, W, H);
+      x.setTransform(e[0] - z[0], e[1] - z[1], f[0] - z[0], f[1] - z[1], z[0], z[1]); x.drawImage(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
+      (b.glyphs || []).forEach(([gx, gy, gw, gh]) => {
+        const q = turnPt(gx + gw / 2, gy + gh / 2, t.o, W, H), r = Math.max(gw, gh) / 2;
+        x.save(); x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.clip(); x.drawImage(im, gx, gy, gw, gh, Math.round(q[0] - gw / 2), Math.round(q[1] - gh / 2), gw, gh); x.restore();
+      });
+      t.img = c.toDataURL('image/webp', .92); ok();
+    };
+    im.src = b.img;
+  });
+}
+function showTurned() { // 저장된 방향으로 처음 열 때: 벽부터 그리고 그림이 준비되면 채움
+  const t = S.type; if (!t.o || t.img) return;
+  turnImg(t).then(() => { if (S.type !== t) return; renderPlan(); drawMini(); if (R3) R3.typeId = null; if (S.mode === '3d') build3D(); }).catch(() => {});
+}
+async function setTurn(o, quiet) {
+  const from = S.type.o || NO_TURN, b = baseType(S.type), nt = turnedType(b, o); if (from.f === o.f && from.r === o.r) return;
+  try { await turnImg(nt); } catch (e) {}
+  if (baseType(S.type) !== b || (S.type.o || NO_TURN) !== from) return; // 그사이 다른 타입을 열었으면 그만
+  const p = planSize(b), conv = a => turnItems(a, from, o);
+  S.items = conv(S.items); S.undo = S.undo.map(s => JSON.stringify(conv(JSON.parse(s)))); S.redo = S.redo.map(s => JSON.stringify(conv(JSON.parse(s))));
+  const mp = (x, y) => turnPt(...unturnPt(x, y, from, p.w, p.h), o, p.w, p.h);
+  S.measures = S.measures.map(m => { const a = mp(m.x1, m.y1), c = mp(m.x2, m.y2); return { ...m, x1: a[0], y1: a[1], x2: c[0], y2: c[1] }; });
+  S.calib = []; S.type = nt;
+  if (o.f || o.r) localStorage.setItem(LS + 'turn:' + b.id, JSON.stringify(o)); else localStorage.removeItem(LS + 'turn:' + b.id);
+  if (R3) R3.typeId = null;
+  renderPlan(); updatePlanTab(); fit(); renderAll(); save(); syncTurn(); if (S.mode === '3d') build3D();
+  if (!quiet) toast(turnText(o), 1600);
+}
+const turnText = o => !o.f && !o.r ? '처음 방향이에요' : [o.f ? '좌우 반전' : '', o.r ? ['', '오른쪽으로 90°', '180°', '왼쪽으로 90°'][o.r] + ' 회전' : ''].filter(Boolean).join(' · ');
+function turnBy(k) {
+  const o = S.type.o || NO_TURN;
+  // 돌린 상태에서 화면 기준으로 좌우를 뒤집으면 회전 방향도 반대가 됨
+  return setTurn(k === 'l' ? { f: o.f, r: (o.r + 3) % 4 } : k === 'r' ? { f: o.f, r: (o.r + 1) % 4 } : k === 'm' ? { f: o.f ? 0 : 1, r: (4 - o.r) % 4 } : { f: 0, r: 0 });
+}
+function syncTurn() {
+  const o = (S.type && S.type.o) || NO_TURN, on = !!(o.f || o.r);
+  $('bTurn').classList.toggle('on', on); $('turnNow').textContent = on ? '지금: ' + turnText(o) : '지금: 처음 방향'; $('turnm').querySelector('[data-turn="0"]').disabled = !on;
+}
+function toggleTurn(show) {
+  const m = $('turnm'), on = show === undefined ? !m.classList.contains('show') : show;
+  m.classList.toggle('show', on); $('bTurn').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+
 /* ========== 저장 ========== */
 let saveTimer = null;
 function save() {
-  localStorage.setItem(LS + S.type.id, JSON.stringify(S.items));
+  localStorage.setItem(LS + S.type.id, JSON.stringify(turnItems(S.items, S.type.o, NO_TURN))); // 저장은 항상 원래 방향으로
   const t = new Date();
   $('saveText').textContent = '자동 저장됨 · ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
 }
@@ -679,10 +780,10 @@ function selectType(id) {
   const t = D.types.find(x => x.id === id) || D.types[0];
   if (S.type && S.type.id === t.id) return;
   if (S.type) save();
-  S.type = t; S.items = loadItems(t.id); S.sel = null; S.undo = []; S.redo = []; S.measures = []; S.calib = [];
+  const tu = getTurn(t.id); S.type = turnedType(t, tu); S.items = turnItems(loadItems(t.id), NO_TURN, tu); S.sel = null; S.undo = []; S.redo = []; S.measures = []; S.calib = [];
   setTool(null);
   localStorage.setItem(LS + 'last', t.id);
-  syncRealBtn(); buildTypeBar(); renderPlan(); fit(); renderAll(); updateUndoBtns(); updatePlanTab();
+  syncRealBtn(); syncTurn(); showTurned(); buildTypeBar(); renderPlan(); fit(); renderAll(); updateUndoBtns(); updatePlanTab();
   if (S.mode === '3d') build3D();
 }
 
@@ -779,7 +880,7 @@ function pill(g, x, y, txt, o) {
   t.textContent = txt;
   return w;
 }
-// 99타입 실측 치수: 실제로 잰 자리에 화살표로
+// 방 안 치수선: 99타입은 실측값, 66·84타입(est)은 도면값과 환산값(ap = 약)
 const REAL_C = '#c8372d';
 function drawReal(into, ts, u) {
   const t = S.type, live = into === dimS; if (!S.real || !t || !t.real) return;
@@ -799,7 +900,7 @@ function drawReal(into, ts, u) {
   const free = q => !used.some(o => q.x - q.w / 2 < o.x + o.w / 2 && q.x + q.w / 2 > o.x - o.w / 2 && q.y - q.h / 2 < o.y + o.h / 2 && q.y + q.h / 2 > o.y - o.h / 2);
   const labels = []; let hid = 0;
   R.forEach(({ r, a, b, L, hor }) => {
-    const num = fmt(r.mm), W = (s, f) => s.length * f * .62 + f * 1.1, long = L >= W(num, 10.5 * u) + 8 * u;
+    const num = (r.ap ? '약 ' : '') + fmt(r.mm), W = (s, f) => s.length * f * .62 + f * 1.1, long = L >= W(num, 10.5 * u) + 8 * u;
     const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; let put = null;
     if (long) {
       const fs = 10.5 * u, w = W(num, fs), h = fs + 8;
@@ -825,7 +926,7 @@ function drawReal(into, ts, u) {
     el('path', { d: `M${a.x + dx + nx} ${a.y + dy + ny}L${a.x} ${a.y}L${a.x + dx - nx} ${a.y + dy - ny}M${b.x - dx + nx} ${b.y - dy + ny}L${b.x} ${b.y}L${b.x - dx - nx} ${b.y - dy - ny}`, fill: 'none', stroke: REAL_C, 'stroke-width': 1.3 * u }, g);
   });
   labels.forEach(q => pill(g, q.x, q.y, q.txt, { size: q.fs, fill: 'rgba(255,255,255,.95)', stroke: 'rgba(200,55,45,.35)', color: REAL_C, rot: q.rot }));
-  if (hid && live) { const e = ts(p.w / 2, p.h); pill(g, e.x, e.y + 22, `실측 치수 ${hid}개 더 있어요 · + 눌러 확대`, { size: 11, w: 216, fill: REAL_C, color: '#fff' }); }
+  if (hid && live) { const e = ts(p.w / 2, p.h); pill(g, e.x, e.y + 22, `${t.est ? '치수' : '실측 치수'} ${hid}개 더 있어요 · + 눌러 확대`, { size: 11, w: 216, fill: REAL_C, color: '#fff' }); }
 }
 function renderDims(into, ts, u) {
   into = into || dimS; ts = ts || toScreen; u = u || 1;
@@ -893,7 +994,7 @@ function drawMeasures(into, ts, u) {
 /* ========== 벽·가구 경계 (붙기·거리 안내용) ========== */
 let _wr = { key: null, r: [] };
 function wallRects() {
-  const p = planSize(), key = S.type.id + JSON.stringify(mpp());
+  const p = planSize(), key = S.type.id + JSON.stringify(mpp()) + JSON.stringify(S.type.o || 0);
   if (_wr.key !== key) _wr = { key, r: (S.type.walls || []).map(([x, y, w, h]) => ({ x1: x * p.kx, y1: y * p.ky, x2: (x + w) * p.kx, y2: (y + h) * p.ky, wall: true })) };
   return _wr.r;
 }
@@ -1286,7 +1387,7 @@ document.addEventListener('keydown', e => {
     if (e.key === '+' || e.key === '=') { doZoom('in'); return; }
     if (e.key === '-' || e.key === '_') { doZoom('out'); return; }
   }
-  if (e.key === 'Escape') { toggleViewMenu(false); if (S.tool) setTool(null); S.sel = null; S.calib = []; renderAll(); hideRightMobile(); return; }
+  if (e.key === 'Escape') { toggleViewMenu(false); toggleTurn(false); if (S.tool) setTool(null); S.sel = null; S.calib = []; renderAll(); hideRightMobile(); return; }
   if (!S.sel) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); return; }
   if (e.key.toLowerCase() === 'r' && !ctrl) { updateSel(it => it.rot = (it.rot + (e.shiftKey ? 270 : 90)) % 360); return; }
@@ -1326,7 +1427,7 @@ function setTab(tab) {
 function closeLeftMobile() { $('left').classList.add('closed'); document.querySelectorAll('.ritem').forEach(b => b.classList.remove('on')); }
 function updatePlanTab() {
   const t = S.type, cur = mpp(t), b = baseMpp(t), over = Math.abs(cur.x - b.x) > 1e-6 || Math.abs(cur.y - b.y) > 1e-6;
-  $('scaleInfo').innerHTML = `그림 1픽셀 = 가로 <b>${cur.x.toFixed(2)}</b> · 세로 <b>${cur.y.toFixed(2)} mm</b>${over ? `<br><span style="color:#B5563A">직접 맞춘 값 (원래 ${b.x.toFixed(2)} · ${b.y.toFixed(2)})</span>` : S.type.real ? '<br>실측 치수에 맞춘 값' : '<br>전열 도면 치수에 맞춘 값'}<br>평면 크기 약 ${fmt(planSize().w)} × ${fmt(planSize().h)} ${unitLabel()}<br>가로로 재면 가로 축척만, 세로로 재면 세로 축척만 고칩니다.`;
+  $('scaleInfo').innerHTML = `그림 1픽셀 = 가로 <b>${cur.x.toFixed(2)}</b> · 세로 <b>${cur.y.toFixed(2)} mm</b>${over ? `<br><span style="color:#B5563A">직접 맞춘 값 (원래 ${b.x.toFixed(2)} · ${b.y.toFixed(2)})</span>` : S.type.real && !S.type.est ? '<br>실측 치수에 맞춘 값' : '<br>전열 도면 치수에 맞춘 값'}<br>평면 크기 약 ${fmt(planSize().w)} × ${fmt(planSize().h)} ${unitLabel()}<br>가로로 재면 가로 축척만, 세로로 재면 세로 축척만 고칩니다.`;
   $('srcInfo').textContent = t.note || '';
   $('bCalibReset').disabled = !over;
 }
@@ -1521,6 +1622,8 @@ async function doReset() {
   if (o.meas) S.measures = [];
   if (o.scale) { (o.all ? D.types : [S.type]).forEach(t => localStorage.removeItem(LS + 'scale:' + t.id)); if (R3) R3.typeId = null; }
   if (o.view) {
+    if (o.all) D.types.forEach(t => { if (t.id !== S.type.id) localStorage.removeItem(LS + 'turn:' + t.id); });
+    await setTurn({ f: 0, r: 0 }, true); toggleTurn(false);
     localStorage.removeItem(LS + 'view'); loadView(); buildViewMenu();
     Object.entries({ grid: 'chkGrid', dims: 'chkDims', names: 'chkNames', snap: 'chkSnap' }).forEach(([k, id]) => { if ($(id)) $(id).checked = S[k]; });
     if (S.unit !== 'mm' && $('bMm')) $('bMm').click();
@@ -1551,7 +1654,7 @@ async function finishCalib() {
     const r = real / cur, m = mpp(), dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
     const nm = { x: m.x, y: m.y };
     if (dx >= dy * 2) nm.x *= r; else if (dy >= dx * 2) nm.y *= r; else { nm.x *= r; nm.y *= r; }
-    localStorage.setItem(LS + 'scale:' + S.type.id, JSON.stringify(nm));
+    localStorage.setItem(LS + 'scale:' + S.type.id, JSON.stringify(S.type.o && S.type.o.r % 2 ? { x: nm.y, y: nm.x } : nm));
     renderPlan(); updatePlanTab(); fit(); renderAll();
     if (R3) R3.typeId = null;
     toast(`축척을 맞췄어요 (가로 ${nm.x.toFixed(2)} · 세로 ${nm.y.toFixed(2)} mm/px)`, 2600);
@@ -1575,8 +1678,8 @@ const ICO = {
 const VIEW_OPTS = [
   { h: '평면' },
   { k: 'grid', t: '모눈', s: '1m 큰 칸 · 10cm 작은 칸' },
-  { k: 'dims', t: '도면 치수', s: '평면 바깥쪽 치수 (99타입은 실측값)' },
-  { k: 'real', t: '실치수선 (99타입)', s: '방 안에서 실제로 잰 빨간 치수선 · 휴대폰은 확대하면 모두 나옴' },
+  { k: 'dims', t: '도면 치수', s: '평면 바깥쪽 방 안목 치수 (99타입은 실측값)' },
+  { k: 'real', t: '실치수선', s: '방 안 빨간 치수선 (99타입 실측 · 66·84타입 도면 기준) · 휴대폰은 확대하면 모두 나옴' },
   { k: 'names', t: '가구 이름', s: '가구 위에 이름 글자' },
   { k: 'tags', t: '가구 크기 꼬리표', s: '선택한 가구의 가로·세로 길이' },
   { k: 'meas', t: '자로 잰 선', s: '측정 메뉴에서 그은 선' },
@@ -1713,7 +1816,7 @@ function saveJSON() {
   save();
   const layouts = {}; D.types.forEach(t => { const a = loadItems(t.id); if (a.length) layouts[t.id] = a; });
   const scales = {}; D.types.forEach(t => { const v = localStorage.getItem(LS + 'scale:' + t.id); if (v) { try { scales[t.id] = JSON.parse(v); } catch (e) {} } });
-  const data = { app: 'hoban2bl-planner', version: 2, saved: new Date().toISOString(), current: S.type.id, layouts, scales, geo: Object.fromEntries(D.types.filter(t => t.geo).map(t => [t.id, t.geo])) };
+  const data = { app: 'hoban2bl-planner', version: 2, saved: new Date().toISOString(), current: S.type.id, layouts, scales, turns: Object.fromEntries(D.types.map(t => [t.id, getTurn(t.id)]).filter(([, o]) => o.f || o.r)), geo: Object.fromEntries(D.types.filter(t => t.geo).map(t => [t.id, t.geo])) };
   download(`2BL_가구배치_${S.type.id}_${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
 }
 function loadJSON(file) {
@@ -1725,6 +1828,7 @@ function loadJSON(file) {
       if (!confirm('불러온 파일로 배치를 바꿀까요? (파일에 있는 타입만 바뀝니다)')) return;
       Object.entries(data.layouts).forEach(([id, a]) => { if (D.types.find(t => t.id === id) && Array.isArray(a)) localStorage.setItem(LS + id, JSON.stringify(a)); });
       Object.entries(data.scales || {}).forEach(([id, v]) => { if (v && v.x > 0 && v.y > 0) localStorage.setItem(LS + 'scale:' + id, JSON.stringify({ x: +v.x, y: +v.y })); });
+      if (data.turns) D.types.forEach(t => { if (!data.layouts[t.id] && !data.turns[t.id]) return; const o = data.turns[t.id]; if (o) localStorage.setItem(LS + 'turn:' + t.id, JSON.stringify({ f: o.f ? 1 : 0, r: o.r | 0 })); else localStorage.removeItem(LS + 'turn:' + t.id); });
       D.types.forEach(t => { if (t.geo && data.layouts[t.id] && (data.geo || {})[t.id] !== t.geo) localStorage.removeItem(LS + 'geo:' + t.id); }); // 예전 파일이면 위치 옮김
       const cur = data.current && D.types.find(t => t.id === data.current) ? data.current : S.type.id;
       S.type = null; selectType(cur); toast('불러왔어요', 1800);
@@ -1803,7 +1907,7 @@ function clearGroup(g) { while (g.children.length) { const o = g.children.pop();
 function build3D() {
   if (!init3D()) return;
   const { T, groups, sun } = R3, t = S.type, p = planSize(), kx = p.kx, ky = p.ky;
-  const key = t.id + ':' + JSON.stringify(mpp(t));
+  const key = t.id + ':' + JSON.stringify(mpp(t)) + JSON.stringify(t.o || 0);
   if (R3.typeId !== key) {
     clearGroup(groups.plan);
     // 바닥 = 평면 그림
@@ -2037,8 +2141,11 @@ async function checkVer() {
 checkVer(); setInterval(checkVer, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); });
 
+$('bTurn').onclick = () => toggleTurn();
+$('turnm').onclick = e => { const b = e.target.closest('[data-turn]'); if (b && !b.disabled) turnBy(b.dataset.turn); };
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#turnm,#bTurn'))) toggleTurn(false); });
 $('bReal').onclick = () => setView('real', !S.real);
-window.__planner = { S, addItem, selectType, setMode, fit, overlapSet, mpp, planSize };
+window.__planner = { S, turnBy, setTurn, addItem, selectType, setMode, fit, overlapSet, mpp, planSize };
 })();
 </script>
 </body>

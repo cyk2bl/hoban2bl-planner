@@ -118,7 +118,7 @@ def main():
         if t.startswith("99"):  # 사용자 실측 치수 우선
             im, walls, dims, real, marks, err = real99.build(t, im, keep, x1, y1, rects)
             extra = {"real": real, "marks": marks, "geo": "real-202612", "geoPrev": [round(mx, 4), round(my, 4)],
-                     "info": [["아트월 콘센트 높이", "바닥에서 610~735"], ["거실 샷시 아래", "바닥에서 220"], ["거실 샷시 위", "천장에서 70"], ["아일랜드", "2,100 × 295"], ["냉장고장 안쪽", "2,285"]]}
+                     "info": [["아트월 콘센트 높이", "바닥에서 610~735"], ["거실 샷시 아래", "바닥에서 220"], ["거실 샷시 위", "천장에서 70"], ["아일랜드", "2,100 × 750"], ["냉장고장 안쪽", "2,285"]]}
             mx = my = real99.S
             report.append(f"   {t} 실측 맞춤: 벽 {len(walls)}개, 실측과 차이(mm) {err}")
         buf = io.BytesIO()

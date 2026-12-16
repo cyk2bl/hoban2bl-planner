@@ -3817,6 +3817,8 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .guide{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:rgba(31,35,40,.82);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;pointer-events:none;z-index:5;white-space:nowrap;transition:opacity .25s}
 .guide.hide{opacity:0}
 .toast{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:6;display:none;white-space:nowrap}
+.newver{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#22262b;color:#fff;padding:10px 12px 10px 18px;border-radius:12px;font-size:13px;z-index:60;display:none;align-items:center;gap:12px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.newver button{border:none;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;font-size:13px;padding:8px 14px;cursor:pointer}
 .vsw{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;border-radius:10px;padding:4px;display:flex;gap:2px;box-shadow:var(--sh);border:1px solid var(--line);z-index:20}
 .vbtn{padding:6px 18px;border-radius:7px;border:none;background:none;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
 .vbtn.on{background:var(--primary-light);color:var(--primary)}
@@ -4714,7 +4716,7 @@ const DIM_C = '#7d838c', DIM_T = '#3d4249';
 const parseMM = s => parseInt(String(s).replace(/[^0-9]/g, ''), 10) || 0;
 function pill(g, x, y, txt, o) {
   // o: {fill, color, stroke, size, rot}
-  const fs = o.size || 11, w = txt.length * fs * 0.62 + fs * 1.1, h = fs + 8;
+  const fs = o.size || 11, w = o.w || txt.length * fs * 0.62 + fs * 1.1, h = fs + 8;
   const gg = el('g', { transform: `translate(${x} ${y})${o.rot ? ` rotate(${o.rot})` : ''}` }, g);
   el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, fill: o.fill || '#fff', stroke: o.stroke || 'none', 'stroke-width': 1 }, gg);
   const t = el('text', { x: 0, y: fs * 0.36, 'font-size': fs, 'font-weight': 700, 'text-anchor': 'middle', fill: o.color || DIM_T, 'font-family': 'inherit' }, gg);
@@ -4740,7 +4742,7 @@ function drawReal(into, ts, u) {
     return { r, a, b, L: Math.hypot(b.x - a.x, b.y - a.y), hor: Math.abs(a.y - b.y) < 1 };
   }).sort((m, n) => n.L - m.L);
   const free = q => !used.some(o => q.x - q.w / 2 < o.x + o.w / 2 && q.x + q.w / 2 > o.x - o.w / 2 && q.y - q.h / 2 < o.y + o.h / 2 && q.y + q.h / 2 > o.y - o.h / 2);
-  const labels = [];
+  const labels = []; let hid = 0;
   R.forEach(({ r, a, b, L, hor }) => {
     const num = fmt(r.mm), W = (s, f) => s.length * f * .62 + f * 1.1, long = L >= W(num, 10.5 * u) + 8 * u;
     const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; let put = null;
@@ -4751,7 +4753,7 @@ function drawReal(into, ts, u) {
         if (free(q)) { put = q; break; }
       }
     }
-    if (!put && live && S.view.k < .022) return; // 휴대폰 전체 보기: 긴 치수만, 조금 확대하면 모두 나옴
+    if (!put && live && S.view.k < .022) { hid++; return; } // 휴대폰 전체 보기: 긴 치수만, 조금 확대하면 모두 나옴
     if (!put) {
       const fs = (S.view.k < .03 && live ? 8.5 : 9.5) * u, h = fs + 8;
       out: for (const txt of r.label ? [`${num} ${r.label}`, num] : [num]) {
@@ -4761,13 +4763,14 @@ function drawReal(into, ts, u) {
         for (const [x, y] of c) { const q = { x: cx + x, y: cy + y, w, h, fs, txt, rot: 0 }; if (free(q)) { put = q; break out; } }
       }
     }
-    if (!put) return; // 휴대폰처럼 아주 작게 볼 때 놓을 자리가 없으면 확대했을 때 나옴
+    if (!put) { hid++; return; } // 휴대폰처럼 아주 작게 볼 때 놓을 자리가 없으면 확대했을 때 나옴
     used.push(put); labels.push(put);
     el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: REAL_C, 'stroke-width': 1.3 * u }, g);
     const ar = Math.min(6 * u, L / 3), dx = hor ? ar : 0, dy = hor ? 0 : ar, nx = hor ? 0 : ar * .5, ny = hor ? ar * .5 : 0;
     el('path', { d: `M${a.x + dx + nx} ${a.y + dy + ny}L${a.x} ${a.y}L${a.x + dx - nx} ${a.y + dy - ny}M${b.x - dx + nx} ${b.y - dy + ny}L${b.x} ${b.y}L${b.x - dx - nx} ${b.y - dy - ny}`, fill: 'none', stroke: REAL_C, 'stroke-width': 1.3 * u }, g);
   });
   labels.forEach(q => pill(g, q.x, q.y, q.txt, { size: q.fs, fill: 'rgba(255,255,255,.95)', stroke: 'rgba(200,55,45,.35)', color: REAL_C, rot: q.rot }));
+  if (hid && live) { const e = ts(p.w / 2, p.h); pill(g, e.x, e.y + 22, `실측 치수 ${hid}개 더 있어요 · + 눌러 확대`, { size: 11, w: 216, fill: REAL_C, color: '#fff' }); }
 }
 function renderDims(into, ts, u) {
   into = into || dimS; ts = ts || toScreen; u = u || 1;
@@ -5955,6 +5958,24 @@ loadView(); bind(); buildCatalog(); buildViewMenu();
 const last = localStorage.getItem(LS + 'last');
 selectType(D.types.find(t => t.id === last) ? last : (D.types.find(t => t.id === '84A') ? '84A' : D.types[0].id));
 if (innerWidth <= 900) closeLeftMobile();
+/* ========== 새 버전 알림: 열어 둔 화면이 옛 버전이면 알려 준다 (놓은 가구는 저장돼 있어 그대로 남음) ========== */
+const VER = '61250fecc5';
+let verT = 0;
+async function checkVer() {
+  if (!/^https?:$/.test(location.protocol) || Date.now() - verT < 30000) return;
+  verT = Date.now();
+  try {
+    const r = await fetch('version.txt?t=' + verT, { cache: 'no-store' }); if (!r.ok) return;
+    const v = (await r.text()).trim(); if (!/^[0-9a-f]{10}$/.test(v) || v === VER || $('newver')) return;
+    const d = document.createElement('div'); d.className = 'newver'; d.id = 'newver'; d.setAttribute('role', 'status'); d.style.display = 'flex';
+    d.innerHTML = '<span>새 버전이 나왔어요</span><button>새로 열기</button>';
+    d.querySelector('button').onclick = () => location.replace(location.pathname + '?v=' + v);
+    document.body.appendChild(d);
+  } catch (e) {} // 인터넷이 없으면 그냥 씀
+}
+checkVer(); setInterval(checkVer, 180000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); });
+
 window.__planner = { S, addItem, selectType, setMode, fit, overlapSet, mpp, planSize };
 })();
 </script>

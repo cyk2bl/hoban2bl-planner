@@ -148,7 +148,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .f input:focus{border-color:var(--primary)}
 .f.full{grid-column:1/-1}
 .rot{display:flex;gap:6px;margin-top:8px}
-.rot button{flex:1;padding:6px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:12px}
+.rot button{flex:1 1 auto;padding:6px;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:12px}
 .rot button:hover{background:#f6f6f6}
 .sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .swc{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer;padding:0}
@@ -168,8 +168,8 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .vmenu .vr:hover{background:#f6f7f8}
 .vmenu .vi{width:26px;height:18px;flex:none;display:flex;align-items:center;justify-content:center}
 .vmenu .vt{flex:1;min-width:0}.vmenu .vt b{display:block;font-size:12.5px;font-weight:600;color:var(--text)}.vmenu .vt small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
-.sw{width:34px;height:20px;border-radius:10px;background:#d5d8dc;position:relative;flex:none;transition:background .15s}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.vr .sw{display:block;width:34px;height:20px;border-radius:10px;background:#d5d8dc;position:relative;flex:none;transition:background .15s}
+.vr .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 .vr.on .sw{background:var(--primary)}.vr.on .sw::after{left:16px}
 .vmenu .vsep{height:1px;background:var(--line);margin:6px 0}
 .inch{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.inch button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;color:#4a4f57;cursor:pointer;font-variant-numeric:tabular-nums}.inch button.on{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
@@ -385,7 +385,7 @@ const LS = 'hoban2bl-v2:';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ========== 가구 목록 ========== */
-const CATS = { all: '전체', living: '거실', bed: '침실', kitchen: '주방/식당', study: '서재', storage: '수납', appl: '가전', etc: '욕실/기타' };
+const CATS = { all: '전체', living: '거실', bed: '침실', kitchen: '주방/식당', chair: '의자', door: '중문', study: '서재', storage: '수납', appl: '가전', etc: '욕실/기타' };
 const CATALOG = [
   { kind: 'sofa3', cat: 'living', name: '3인 소파', w: 2100, d: 900, h: 800, color: '#cbb59a' },
   { kind: 'sofa2', cat: 'living', name: '2인 소파', w: 1600, d: 850, h: 800, color: '#cbb59a' },
@@ -427,6 +427,7 @@ const CATALOG = [
   { kind: 'crib', cat: 'etc', name: '아기침대', w: 700, d: 1200, h: 900, color: '#f1e7d3' },
   { kind: 'doghouse', cat: 'etc', name: '강아지 집', w: 600, d: 500, h: 500, color: '#d9a46c' }
 ];
+/*__PRODUCTS__*/
 // 벽걸이 TV: 인치 → 크기 (16:9 화면 + 테두리 8mm, 두께는 벽 브래킷 포함 60mm)
 const TV_INCHES = [55, 65, 75, 77, 83, 85, 98, 100];
 function tvSize(inch) {
@@ -452,6 +453,7 @@ function shade(hex, k) {
   return '#' + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
 }
 function iconSVG(kind, w, d, color, stroke) {
+  kind = SAME[kind] || kind;
   const s = stroke || '#3b3f45';
   const L = `stroke="${s}" vector-effect="non-scaling-stroke"`;
   const dk = shade(color, -0.18), lt = shade(color, 0.35);
@@ -460,6 +462,7 @@ function iconSVG(kind, w, d, color, stroke) {
   const ln = (x1, y1, x2, y2, o) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${L} stroke-opacity="${o || .55}"/>`;
   const m = Math.min(w, d);
   let o = '';
+  if (ICON2[kind]) return ICON2[kind]({ w, d, color, m, dk, lt, R, C, ln, L });
   switch (kind) {
     case 'sofa3': case 'sofa2': case 'sofa1': {
       const n = kind === 'sofa3' ? 3 : kind === 'sofa2' ? 2 : 1;
@@ -582,7 +585,7 @@ function iconSVG(kind, w, d, color, stroke) {
 }
 function cardSVG(c) {
   if (c.kind === 'walltv') { const p = c.w * .08; return `<svg xmlns="${SVGNS}" viewBox="${-p} ${-p} ${c.w + 2 * p} ${c.h + 2 * p}"><rect width="${c.w}" height="${c.h}" rx="14" fill="#1f2328"/><rect x="18" y="18" width="${c.w - 36}" height="${c.h - 36}" fill="#3a4552"/><path d="M${c.w * .55} 18 L${c.w - 18} 18 L${c.w - 18} ${c.h * .45}Z" fill="#56657a" opacity=".6"/><text x="${c.w / 2}" y="${c.h / 2 + 60}" font-size="170" font-weight="700" fill="#cfd6de" text-anchor="middle">55"</text></svg>`; }
-  const pad = Math.max(c.w, c.d) * 0.08 + (c.kind.startsWith('dine') ? 380 : 0);
+  const pad = Math.max(c.w, c.d) * 0.08 + (c.kind.startsWith('dine') ? 380 : { doorS: 500, doorW: 320, doorF: 320, recliner: 250, kidset: 250 }[c.kind] || 0);
   return `<svg xmlns="${SVGNS}" viewBox="${-pad} ${-pad} ${c.w + 2 * pad} ${c.d + 2 * pad}">${iconSVG(c.kind, c.w, c.d, c.color)}</svg>`;
 }
 
@@ -618,7 +621,18 @@ function save() {
   $('saveText').textContent = '자동 저장됨 · ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
 }
 function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); }
+// 실측으로 평면 크기가 바뀐 타입: 예전에 놓은 가구가 벽에서 어긋나지 않게 위치를 같은 비율로 옮김
+function migrateGeo(t) {
+  if (!t.geo || localStorage.getItem(LS + 'geo:' + t.id) === t.geo) return;
+  try {
+    const raw = localStorage.getItem(LS + t.id), over = localStorage.getItem(LS + 'scale:' + t.id), b = baseMpp(t), o = over ? mpp(t) : { x: t.geoPrev[0], y: t.geoPrev[1] };
+    if (raw) localStorage.setItem(LS + t.id, JSON.stringify(JSON.parse(raw).map(i => ({ ...i, x: Math.round(i.x * b.x / o.x), y: Math.round(i.y * b.y / o.y) }))));
+    if (over) localStorage.removeItem(LS + 'scale:' + t.id); // 예전 그림에 맞춘 축척이라 지움
+  } catch (e) {}
+  localStorage.setItem(LS + 'geo:' + t.id, t.geo);
+}
 function loadItems(id) {
+  const ty = D.types.find(x => x.id === id); if (ty) migrateGeo(ty);
   try { const a = JSON.parse(localStorage.getItem(LS + id) || '[]'); return Array.isArray(a) ? a.filter(i => i && i.kind) : []; } catch (e) { return []; }
 }
 
@@ -761,9 +775,33 @@ function pill(g, x, y, txt, o) {
   t.textContent = txt;
   return w;
 }
+// 99타입 실측 치수: 실제로 잰 자리에 화살표로
+const REAL_C = '#c8372d';
+function drawReal(into, ts, u) {
+  const t = S.type, live = into === dimS; if (!S.real || !t || !t.real) return;
+  const p = planSize(), g = el('g', { 'pointer-events': 'none', 'font-family': 'Pretendard,"Malgun Gothic",sans-serif' }, into);
+  (t.marks || []).forEach(m => {
+    const a = ts(m.x * p.kx, m.y * p.ky), b = ts((m.x + m.w) * p.kx, (m.y + m.h) * p.ky), w = b.x - a.x, h = b.y - a.y, fs = 10.5 * u;
+    el('rect', { x: a.x, y: a.y, width: w, height: h, fill: 'rgba(255,214,0,.2)', stroke: '#b58a00', 'stroke-width': u, 'stroke-dasharray': `${4 * u} ${3 * u}` }, g);
+    const vert = h > w; if ((vert ? h : w) < m.t.length * fs + 4 || Math.min(w, h) < fs) return;
+    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+    el('text', { x, y: y + fs * .36, 'font-size': fs, 'font-weight': 700, 'text-anchor': 'middle', fill: '#6d5300', transform: vert ? `rotate(-90 ${x} ${y})` : '' }, g).textContent = m.t;
+  });
+  t.real.forEach(r => {
+    const a = ts(r.a[0] * p.kx, r.a[1] * p.ky), b = ts(r.b[0] * p.kx, r.b[1] * p.ky), L = Math.hypot(b.x - a.x, b.y - a.y), hor = Math.abs(a.y - b.y) < 1;
+    const txt = fmt(r.mm), fs = 10.5 * u, tiny = L < txt.length * fs * .62 + fs * 1.1 + 8 * u;
+    if (tiny && live && S.view.k < .07) return; // 멀리서 볼 때는 짧은 치수를 숨김 (확대하면 나옴)
+    el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: REAL_C, 'stroke-width': 1.3 * u }, g);
+    const ar = Math.min(6 * u, L / 3), dx = hor ? ar : 0, dy = hor ? 0 : ar, nx = hor ? 0 : ar * .5, ny = hor ? ar * .5 : 0;
+    el('path', { d: `M${a.x + dx + nx} ${a.y + dy + ny}L${a.x} ${a.y}L${a.x + dx - nx} ${a.y + dy - ny}M${b.x - dx + nx} ${b.y - dy + ny}L${b.x} ${b.y}L${b.x - dx - nx} ${b.y - dy - ny}`, fill: 'none', stroke: REAL_C, 'stroke-width': 1.3 * u }, g);
+    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+    pill(g, tiny && !hor ? x + 14 * u : x, tiny && hor ? y + 14 * u : y, txt, { size: fs, fill: 'rgba(255,255,255,.95)', stroke: 'rgba(200,55,45,.35)', color: REAL_C, rot: hor ? 0 : -90 });
+  });
+}
 function renderDims(into, ts, u) {
   into = into || dimS; ts = ts || toScreen; u = u || 1;
   if (into === dimS) dimS.innerHTML = '';
+  drawReal(into, ts, u);
   const t = S.type; if (!S.dims || !t || !t.dims || !t.dims.length) return;
   const p = planSize(), o = ts(0, 0);
   const H = [], V = [];
@@ -784,9 +822,9 @@ function renderDims(into, ts, u) {
     const lo = Math.min(...pts), hi = Math.max(...pts);
     // 보조선: 평면 끝까지 옅게
     pts.forEach(v => { const q = P(v); el('line', hor ? { x1: q, y1: l2 - 4 * u, x2: q, y2: edge - 4 * u } : { x1: l2 - 4 * u, y1: q, x2: edge - 4 * u, y2: q }, g).setAttribute('style', `stroke:${DIM_C};stroke-width:${0.8 * u}px;opacity:.45`); });
-    L(P(lo), P(hi), l1, 1 * u); L(P(lo), P(hi), l2, 1 * u);
+    if (t.real) segs.forEach(s => L(P(s[0]), P(s[1]), l1, 1 * u)); // 실측은 벽 안쪽 치수라 벽 두께 자리는 비움
+    else { L(P(lo), P(hi), l1, 1 * u); L(P(lo), P(hi), l2, 1 * u); [lo, hi].forEach(v => tick(P(v), l2)); }
     pts.forEach(v => tick(P(v), l1));
-    [lo, hi].forEach(v => tick(P(v), l2));
     const label = (a, b, at, mm, bold) => {
       const len = Math.abs(P(b) - P(a)), txt = fmt(mm), fs = (bold ? 11.5 : 10.5) * u;
       if (len < txt.length * fs * 0.62 + 6 * u) return;
@@ -794,7 +832,7 @@ function renderDims(into, ts, u) {
       pill(g, hor ? m : at, hor ? at : m, txt, { size: fs, fill: 'rgba(250,250,251,.96)', color: bold ? '#1f2328' : DIM_T, rot: hor ? 0 : -90 });
     };
     segs.forEach(([a, b, mm]) => label(a, b, l1, mm));
-    label(lo, hi, l2, segs.reduce((s, x) => s + x[2], 0), true);
+    if (!t.real) label(lo, hi, l2, segs.reduce((s, x) => s + x[2], 0), true);
   };
   chain(H, true); chain(V, false);
 }
@@ -934,7 +972,7 @@ function overlap(a, b) {
 function overlapSet() {
   const set = new Set(), vis = S.items.filter(i => !i.hidden && i.kind !== 'rug');
   const zr = i => [i.elev || 0, (i.elev || 0) + (i.h || 0)], zHit = (a, b) => { const A = zr(a), B = zr(b); return A[0] < B[1] - 1 && B[0] < A[1] - 1; }; // 벽걸이 TV 아래 TV장은 안 겹침
-  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) if (zHit(vis[i], vis[j]) && overlap(vis[i], vis[j])) { set.add(vis[i].id); set.add(vis[j].id); }
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) if (zHit(vis[i], vis[j]) && !tucked(vis[i], vis[j]) && overlap(vis[i], vis[j])) { set.add(vis[i].id); set.add(vis[j].id); }
   return set;
 }
 function renderFurniture() {
@@ -965,7 +1003,8 @@ function renderFurniture() {
   order.forEach(it => {
     if (it.hidden) return;
     const g = el('g', { 'data-id': it.id, transform: `translate(${it.x} ${it.y}) rotate(${it.rot}) translate(${-it.w / 2} ${-it.d / 2})`, style: 'cursor:move' }, furnL);
-    g.innerHTML = iconSVG(it.kind, it.w, it.d, it.color);
+    const pic = iconSVG(it.kind, it.w, it.d, it.color);
+    g.innerHTML = it.flip ? `<g transform="translate(${it.w} 0) scale(-1 1)">${pic}</g>` : pic;
     if (ov.has(it.id)) el('rect', { x: 0, y: 0, width: it.w, height: it.d, fill: 'rgba(239,68,68,.12)', stroke: '#ef4444', 'stroke-width': 2, 'stroke-dasharray': '6 4', 'vector-effect': 'non-scaling-stroke' }, g);
     if (S.names) {
       const fs = Math.max(90, Math.min(200, Math.min(it.w, it.d) * 0.2));
@@ -1239,7 +1278,7 @@ function buildCatalog() {
   });
   const q = $('search').value.trim();
   const box = $('catalog'); box.innerHTML = '';
-  CATALOG.filter(c => (curCat === 'all' || c.cat === curCat) && (!q || (c.name + ' ' + (c.kw || '')).toLowerCase().includes(q.toLowerCase()))).forEach(c => {
+  CATALOG.filter(c => (curCat === 'all' || c.cat === curCat || c.cat2 === curCat) && (!q || (c.name + ' ' + (c.kw || '')).toLowerCase().includes(q.toLowerCase()))).forEach(c => {
     const d = document.createElement('div'); d.className = 'card'; d.draggable = true;
     d.innerHTML = `<div class="pv">${cardSVG(c)}</div><div class="nm">${c.name}</div><div class="dm">${c.kind === 'walltv' ? '55~100인치 고르기' : c.w.toLocaleString() + '×' + c.d.toLocaleString()}</div>`;
     d.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', c.kind); e.dataTransfer.effectAllowed = 'copy'; });
@@ -1258,7 +1297,7 @@ function setTab(tab) {
 function closeLeftMobile() { $('left').classList.add('closed'); document.querySelectorAll('.ritem').forEach(b => b.classList.remove('on')); }
 function updatePlanTab() {
   const t = S.type, cur = mpp(t), b = baseMpp(t), over = Math.abs(cur.x - b.x) > 1e-6 || Math.abs(cur.y - b.y) > 1e-6;
-  $('scaleInfo').innerHTML = `그림 1픽셀 = 가로 <b>${cur.x.toFixed(2)}</b> · 세로 <b>${cur.y.toFixed(2)} mm</b>${over ? `<br><span style="color:#B5563A">직접 맞춘 값 (원래 ${b.x.toFixed(2)} · ${b.y.toFixed(2)})</span>` : '<br>전열 도면 치수에 맞춘 값'}<br>평면 크기 약 ${fmt(planSize().w)} × ${fmt(planSize().h)} ${unitLabel()}<br>가로로 재면 가로 축척만, 세로로 재면 세로 축척만 고칩니다.`;
+  $('scaleInfo').innerHTML = `그림 1픽셀 = 가로 <b>${cur.x.toFixed(2)}</b> · 세로 <b>${cur.y.toFixed(2)} mm</b>${over ? `<br><span style="color:#B5563A">직접 맞춘 값 (원래 ${b.x.toFixed(2)} · ${b.y.toFixed(2)})</span>` : S.type.real ? '<br>실측 치수에 맞춘 값' : '<br>전열 도면 치수에 맞춘 값'}<br>평면 크기 약 ${fmt(planSize().w)} × ${fmt(planSize().h)} ${unitLabel()}<br>가로로 재면 가로 축척만, 세로로 재면 세로 축척만 고칩니다.`;
   $('srcInfo').textContent = t.note || '';
   $('bCalibReset').disabled = !over;
 }
@@ -1295,7 +1334,7 @@ function renderProps() {
       <div class="kv"><span>전용면적</span><span>${a.전용 ?? '-'} ㎡</span></div>
       <div class="kv"><span>공급면적</span><span>${a.공급 ?? '-'} ㎡</span></div>
       ${t.households ? `<div class="kv"><span>세대수</span><span>${t.households}세대</span></div>` : ''}
-      <div class="kv"><span>천장 높이</span><span>${fmt(CEIL)} ${unitLabel()}</span></div></div>
+      <div class="kv"><span>천장 높이</span><span>${fmt(CEIL)} ${unitLabel()}</span></div>${(t.info || []).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('')}</div>
       <div class="pg"><div class="pt">배치 현황</div>
       <div class="kv"><span>놓은 가구</span><span>${S.items.length}개</span></div>
       <div class="kv"><span>가구가 차지한 바닥</span><span>${area.toFixed(2)} ㎡</span></div>
@@ -1316,7 +1355,7 @@ function renderProps() {
     <div class="f"><label>회전 (°)</label><input type="number" id="pR" value="${Math.round(it.rot)}"></div>
     <div class="f"><label>위치 X (${u})</label><input type="number" id="pX" value="${cv(it.x)}"></div>
     <div class="f"><label>위치 Y (${u})</label><input type="number" id="pY" value="${cv(it.y)}"></div></div>
-    <div class="rot"><button id="pRl">⟲ 90°</button><button id="pRr">⟳ 90°</button></div></div>
+    <div class="rot"><button id="pRl">⟲ 90°</button><button id="pRr">⟳ 90°</button><button id="pFlip" title="문 여는 쪽이나 코너 방향을 반대로">${it.kind.startsWith('door') ? '여는 쪽 반대로' : '좌우 뒤집기'}</button></div></div>
     ${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : ''}
     <div class="pg"><div class="pt">색상</div><div class="sw">${SWATCH.map(c => `<button class="swc${c === it.color ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" id="pC" value="${it.color}" title="직접 고르기"></div></div>
     <div class="pg"><div class="acts2"><button class="btn" id="pDup">복제</button><button class="btn" id="pDel" style="color:#c0392b">삭제</button><button class="btn" id="pFront">맨 앞으로</button><button class="btn" id="pBack">맨 뒤로</button></div></div>`;
@@ -1331,6 +1370,7 @@ function renderProps() {
   num('pR', (it, v) => it.rot = ((Math.round(v) % 360) + 360) % 360);
   $('pRl').onclick = () => updateSel(it => it.rot = (it.rot + 270) % 360);
   $('pRr').onclick = () => updateSel(it => it.rot = (it.rot + 90) % 360);
+  $('pFlip').onclick = () => updateSel(it => { if (it.flip) delete it.flip; else it.flip = true; });
   box.querySelectorAll('.swc').forEach(b => b.onclick = () => updateSel(it => it.color = b.dataset.c));
   $('pC').onchange = () => updateSel(it => it.color = $('pC').value);
   if (it.kind === 'walltv') bindTvProps(toMm);
@@ -1425,7 +1465,7 @@ function askReset() {
       <div class="rsl">
         <label><input type="checkbox" data-k="items" checked><span>놓은 가구 지우기<small>${S.type.label}에 놓은 가구 ${n}개 (실행 취소로 되돌릴 수 있어요)</small></span></label>
         <label><input type="checkbox" data-k="meas" checked><span>자로 잰 선 지우기<small>측정선 ${S.measures.length}개</small></span></label>
-        <label><input type="checkbox" data-k="scale" checked><span>축척 원래대로<small>축척 맞추기로 바꾼 값을 전열 도면 기준으로</small></span></label>
+        <label><input type="checkbox" data-k="scale" checked><span>축척 원래대로<small>축척 맞추기로 바꾼 값을 처음 기준(도면·실측)으로</small></span></label>
         <label><input type="checkbox" data-k="view" checked><span>보기 설정 기본값으로<small>모눈·치수·점선 켜고 끄기, 단위, 화면 맞춤</small></span></label>
         <label class="all"><input type="checkbox" data-k="all"><span>모든 타입에 적용 (66A~99B 전부)<small>다른 타입의 가구는 실행 취소로 되돌릴 수 없어요. 먼저 '저장'으로 파일을 받아 두세요.</small></span></label>
       </div>
@@ -1492,6 +1532,7 @@ async function finishCalib() {
 
 /* ========== 보기 메뉴 ========== */
 const ICO = {
+  real: '<svg width="22" height="16" viewBox="0 0 22 16"><path d="M2 8h18M5 5 2 8l3 3M17 5l3 3-3 3" fill="none" stroke="#c8372d" stroke-width="1.5"/></svg>',
   grid: '<svg width="22" height="16" viewBox="0 0 22 16"><path d="M1 1h20v14H1zM8 1v14M15 1v14M1 8h20" fill="none" stroke="#9aa0a6" stroke-width="1.2"/></svg>',
   dims: '<svg width="22" height="16" viewBox="0 0 22 16"><path d="M2 9h18M2 5v8M20 5v8" fill="none" stroke="#7d838c" stroke-width="1.4"/><rect x="7" y="2" width="8" height="5" rx="2.5" fill="#7d838c"/></svg>',
   names: '<svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="2" width="20" height="12" rx="2" fill="#d9c9b4" stroke="#3b3f45" stroke-width="1"/><path d="M6 8h10" stroke="#2c2f33" stroke-width="2"/></svg>',
@@ -1505,7 +1546,8 @@ const ICO = {
 const VIEW_OPTS = [
   { h: '평면' },
   { k: 'grid', t: '모눈', s: '1m 큰 칸 · 10cm 작은 칸' },
-  { k: 'dims', t: '도면 치수', s: '전열 도면에 적힌 치수' },
+  { k: 'dims', t: '도면 치수', s: '평면 바깥쪽 치수 (99타입은 실측값)' },
+  { k: 'real', t: '실측 치수 (99타입)', s: '방 안에서 실제로 잰 치수 · 빨간 화살표' },
   { k: 'names', t: '가구 이름', s: '가구 위에 이름 글자' },
   { k: 'tags', t: '가구 크기 꼬리표', s: '선택한 가구의 가로·세로 길이' },
   { k: 'meas', t: '자로 잰 선', s: '측정 메뉴에서 그은 선' },
@@ -1516,7 +1558,7 @@ const VIEW_OPTS = [
   { h: '움직임' },
   { k: 'snap', t: '벽·가구에 붙이기', s: '가까이 끌면 찰싹 (Alt 누르면 잠시 끔)' },
 ];
-const VIEW_DEF = { grid: true, dims: true, names: true, tags: true, meas: true, align: true, gaps: true, clear: false, snap: true };
+const VIEW_DEF = { grid: true, dims: true, real: true, names: true, tags: true, meas: true, align: true, gaps: true, clear: false, snap: true };
 function loadView() {
   let v = {}; try { v = JSON.parse(localStorage.getItem(LS + 'view')) || {}; } catch (e) {}
   for (const k in VIEW_DEF) S[k] = k in v ? !!v[k] : VIEW_DEF[k];
@@ -1604,6 +1646,7 @@ const CLEAR = {
   fridge: { b: 900 }, kimchi: { b: 700 }, island: { b: 900, t: 900 },
   desk: { b: 800 }, piano: { b: 700 }, washer: { b: 700 }, dryer: { b: 700 }, styler: { b: 700 }, doghouse: { b: 400 },
 };
+Object.assign(CLEAR, CLEAR2);
 function clearZones(it) {
   const c = CLEAR[it.kind]; if (!c) return [];
   const Z = [];
@@ -1635,7 +1678,7 @@ function saveJSON() {
   save();
   const layouts = {}; D.types.forEach(t => { const a = loadItems(t.id); if (a.length) layouts[t.id] = a; });
   const scales = {}; D.types.forEach(t => { const v = localStorage.getItem(LS + 'scale:' + t.id); if (v) { try { scales[t.id] = JSON.parse(v); } catch (e) {} } });
-  const data = { app: 'hoban2bl-planner', version: 2, saved: new Date().toISOString(), current: S.type.id, layouts, scales };
+  const data = { app: 'hoban2bl-planner', version: 2, saved: new Date().toISOString(), current: S.type.id, layouts, scales, geo: Object.fromEntries(D.types.filter(t => t.geo).map(t => [t.id, t.geo])) };
   download(`2BL_가구배치_${S.type.id}_${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
 }
 function loadJSON(file) {
@@ -1647,6 +1690,7 @@ function loadJSON(file) {
       if (!confirm('불러온 파일로 배치를 바꿀까요? (파일에 있는 타입만 바뀝니다)')) return;
       Object.entries(data.layouts).forEach(([id, a]) => { if (D.types.find(t => t.id === id) && Array.isArray(a)) localStorage.setItem(LS + id, JSON.stringify(a)); });
       Object.entries(data.scales || {}).forEach(([id, v]) => { if (v && v.x > 0 && v.y > 0) localStorage.setItem(LS + 'scale:' + id, JSON.stringify({ x: +v.x, y: +v.y })); });
+      D.types.forEach(t => { if (t.geo && data.layouts[t.id] && (data.geo || {})[t.id] !== t.geo) localStorage.removeItem(LS + 'geo:' + t.id); }); // 예전 파일이면 위치 옮김
       const cur = data.current && D.types.find(t => t.id === data.current) ? data.current : S.type.id;
       S.type = null; selectType(cur); toast('불러왔어요', 1800);
     } catch (err) { alert('파일을 읽지 못했어요: ' + err.message); }
@@ -1786,7 +1830,9 @@ function furniture3D(T, it) {
   const boxAt = (w, h, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(Math.max(0.005, w), Math.max(0.003, h), Math.max(0.005, d)), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; g.add(b); return b; };
   const cyl = (r, h, x, y, z, m) => { const c = new T.Mesh(new T.CylinderGeometry(r, r, h, 24), m); c.position.set(x, y, z); c.castShadow = true; g.add(c); return c; };
   // 로컬 좌표: x = 가로(-W/2~W/2), z = 세로(-D/2~D/2, -쪽이 위쪽=등받이/머리)
-  switch (it.kind) {
+  const kind3 = SAME[it.kind] || it.kind;
+  if (MODEL3[kind3]) MODEL3[kind3]({ W, D: Dd, H, boxAt, cyl, mat, base, dark, light, white, black, T, g });
+  else switch (kind3) {
     case 'sofa3': case 'sofa2': case 'sofa1': {
       const arm = Math.min(0.18, W * 0.12), back = Math.min(0.22, Dd * 0.25), seatH = H * 0.5;
       boxAt(W, seatH * 0.6, Dd, 0, seatH * 0.3, 0, dark);
@@ -1885,6 +1931,7 @@ function furniture3D(T, it) {
   }
   g.position.set(M(it.x), 0, M(it.y));
   g.rotation.y = -it.rot * Math.PI / 180;
+  if (it.flip) g.scale.x = -1;
   return g;
 }
 

@@ -26,14 +26,8 @@ def solve(n, cons):
     return np.r_[0, np.cumsum(s)]
 
 
-def build(t, im, keep, x1, y1, rects):
-    """im/keep 은 (x1,y1) 부터 잘린 그림"""
-    f = (lambda v: XB.get(v, v - 6)) if t == "99B" else (lambda v: v)
-    cx = [(f(a) - x1, f(b) - x1, m) for a, b, m in X]
-    cy = [(a - y1, b - y1, m) for a, b, m in Y]
-    px, py = solve(im.width, cx), solve(im.height, cy)
-    err = [(m, round(float(p[b] - p[a] - m), 1)) for c, p in ((cx, px), (cy, py)) for a, b, m in c]
-    # 그림 다시 펴기
+def warp(im, px, py):
+    """픽셀별 mm 위치(px, py)에 맞춰 그림을 다시 편다"""
     a = np.asarray(im).astype(float)
     W, H = round(px[-1] / S), round(py[-1] / S)
     sx = np.interp((np.arange(W) + .5) * S, px, np.arange(len(px))) - .5
@@ -42,7 +36,17 @@ def build(t, im, keep, x1, y1, rects):
         q = np.clip(q, 0, a.shape[ax] - 1); i = np.floor(q).astype(int); j = np.minimum(i + 1, a.shape[ax] - 1)
         w = (q - i).reshape((-1, 1, 1) if ax == 0 else (1, -1, 1))
         return np.take(a, i, ax) * (1 - w) + np.take(a, j, ax) * w
-    img = Image.fromarray(np.clip(take(take(a, sy, 0), sx, 1), 0, 255).round().astype(np.uint8))
+    return Image.fromarray(np.clip(take(take(a, sy, 0), sx, 1), 0, 255).round().astype(np.uint8))
+
+
+def build(t, im, keep, x1, y1, rects):
+    """im/keep 은 (x1,y1) 부터 잘린 그림"""
+    f = (lambda v: XB.get(v, v - 6)) if t == "99B" else (lambda v: v)
+    cx = [(f(a) - x1, f(b) - x1, m) for a, b, m in X]
+    cy = [(a - y1, b - y1, m) for a, b, m in Y]
+    px, py = solve(im.width, cx), solve(im.height, cy)
+    err = [(m, round(float(p[b] - p[a] - m), 1)) for c, p in ((cx, px), (cy, py)) for a, b, m in c]
+    img = warp(im, px, py)
     # 벽: 원래 픽셀 모서리를 실측 위치로 (1px 떨림은 기준선에 붙임)
     kx = sorted({v for a, b, _ in cx for v in (a, b)} - {f(373) - x1, f(484) - x1} | {f(v) - x1 for v in EXTRA_X})
     ky = sorted({v for a, b, _ in cy for v in (a, b)} | {v - y1 for v in EXTRA_Y})

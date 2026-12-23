@@ -3868,7 +3868,7 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0}
 .kv span:first-child{color:var(--muted)}
-.mobclose{display:none}
+.mobclose,.mob{display:none}
 
 #svg,#svg text{user-select:none;-webkit-user-select:none}
 .vwrap{position:relative}
@@ -3908,8 +3908,22 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
   .left.closed{margin-left:0;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .22s,visibility 0s .22s}
   .ltoggle{display:none}
   .stage{order:1;flex:1}
-  .right{position:absolute;left:0;right:0;bottom:54px;width:100%;max-height:55%;z-index:24;border-left:none;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.12);border-radius:14px 14px 0 0;display:none}
+  .right{position:absolute;left:0;right:0;bottom:54px;width:100%;max-height:min(36%,190px);z-index:24;border-left:none;border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.12);border-radius:14px 14px 0 0;display:none;transition:transform .16s}
+  .right.open{max-height:55%}
   .right.show{display:flex}
+  body.dragging .right{transform:translateY(calc(100% + 60px))} /* 가구를 옮기는 동안은 창을 치움 */
+  .right .pc{display:none}.right .mob{display:block}
+  .right:not(.open) .more{display:none}
+  .right .props{padding:6px 12px 8px}
+  .right .pg{margin-bottom:8px;padding-bottom:0;border-bottom:none}.right .pg:last-child{margin-bottom:0}
+  .right .pt{margin-bottom:5px;gap:4px;min-height:30px}.right .pnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  .right .pmore{width:auto;padding:0 10px;font-size:12px;font-weight:600;color:var(--primary);white-space:nowrap}
+  .right .ig.sz{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .right .ig.sz .f:not(.full){position:relative}
+  .right .f input{padding:7px 8px}
+  .right .rot{gap:5px;margin-top:7px}.right .rot button{flex:1 1 0;min-width:0;padding:8px 2px}
+  .right .swl{flex-wrap:nowrap;overflow-x:auto;padding:3px}.right .swl>*{flex:none}
+  header,.typebar,.left,.right,.rail{touch-action:pan-x pan-y} /* 버튼 위에서 두 손가락을 써도 페이지가 커지지 않게 */
   .mini{display:none}
   .tbar{top:10px;left:auto;right:8px;width:44px;padding:4px}.turnm{left:auto;right:calc(100% + 8px);top:150px}.tb{width:36px;min-height:36px}.tb span{display:none}.tb.treal span{display:block;font-size:8.5px;letter-spacing:-.5px;white-space:nowrap}.tb.sm{min-height:30px}.tzoom{font-size:9.5px}
   .mobclose{display:flex}
@@ -3918,6 +3932,10 @@ header{height:52px;flex:none;background:var(--panel);border-bottom:1px solid var
   .scalebar{display:none}
   .vwrap{position:static}
   .vmenu{position:fixed;top:56px;right:8px;left:auto;transform:none;width:min(300px,calc(100vw - 16px))}
+}
+@media (max-width:900px) and (max-height:480px){ /* 휴대폰을 눕혔을 때: 아래 대신 옆에 */
+  .right,.right.open{left:auto;right:0;width:270px;max-height:calc(100% - 62px);border-radius:14px 0 0 14px}
+  body.dragging .right{transform:translateX(105%)}
 }
 </style>
 </head>
@@ -5173,8 +5191,25 @@ function drawMeasures(into, ts, u) {
 /* ========== 벽·가구 경계 (붙기·거리 안내용) ========== */
 let _wr = { key: null, r: [] };
 function wallRects() {
-  const p = planSize(), key = S.type.id + JSON.stringify(mpp()) + JSON.stringify(S.type.o || 0);
-  if (_wr.key !== key) _wr = { key, r: (S.type.walls || []).map(([x, y, w, h]) => ({ x1: x * p.kx, y1: y * p.ky, x2: (x + w) * p.kx, y2: (y + h) * p.ky, wall: true })) };
+  const varOn = typeof showVar === 'undefined' || showVar; // 3D에서 가변벽을 껐으면 없는 벽으로 봄
+  const p = planSize(), key = S.type.id + JSON.stringify(mpp()) + JSON.stringify(S.type.o || 0) + varOn;
+  if (_wr.key !== key) {
+    const r = (S.type.walls || []).map(([x, y, w, h]) => ({ x1: x * p.kx, y1: y * p.ky, x2: (x + w) * p.kx, y2: (y + h) * p.ky, wall: true }));
+    const b = baseType(S.type), m = baseMpp(b), W = b.imgW * m.x, H = b.imgH * m.y, o = S.type.o || NO_TURN, f = (window.FX3D || {})[b.id] || {};
+    const put = (x, y, w, h, what) => { const a = turnPt(x, y, o, W, H), c = turnPt(x + w, y + h, o, W, H); r.push({ x1: Math.min(a[0], c[0]) * p.kx, y1: Math.min(a[1], c[1]) * p.ky, x2: Math.max(a[0], c[0]) * p.kx, y2: Math.max(a[1], c[1]) * p.ky, wall: true, what }); };
+    if (varOn) (f.var || []).forEach(q => put(q[0] * m.x, q[1] * m.y, q[2] * m.x, q[3] * m.y, '가벽'));
+    (f.win || []).forEach(q => { // 창문: 양옆 벽면과 같은 면으로 맞춤
+      let x = q[1] * m.x, y = q[2] * m.y, w = q[3] * m.x, h = q[4] * m.y; const hor = w > h, near = (a, b) => Math.abs(a - b) < 90;
+      let d0 = 46, d1 = 46; const best = (d, v) => Math.abs(v) < Math.abs(d) ? v : d;
+      b.walls.forEach(([bx, by, bw, bh]) => {
+        if (hor ? (near(bx + bw, x) || near(bx, x + w)) && by < y + h && by + bh > y : (near(by + bh, y) || near(by, y + h)) && bx < x + w && bx + bw > x) { d0 = best(d0, hor ? by - y : bx - x); d1 = best(d1, hor ? by + bh - y - h : bx + bw - x - w); }
+      });
+      if (Math.abs(d0) > 45) d0 = 0; if (Math.abs(d1) > 45) d1 = 0;
+      if (hor) { y += d0; h += d1 - d0; } else { x += d0; w += d1 - d0; }
+      put(x, y, w, h, '창');
+    });
+    _wr = { key, r };
+  }
   return _wr.r;
 }
 function bbox(it) { const C = corners(it); return { x1: Math.min(...C.map(c => c.x)), y1: Math.min(...C.map(c => c.y)), x2: Math.max(...C.map(c => c.x)), y2: Math.max(...C.map(c => c.y)) }; }
@@ -5212,8 +5247,8 @@ function gapGuides(it) {
   });
   for (const k in best) {
     const b = best[k]; if (!b) continue; const t = b.t;
-    if (k === 'L' || k === 'R') { const y = (Math.max(r.y1, t.y1) + Math.min(r.y2, t.y2)) / 2; out.push({ k, g: b.g, wall: t.wall, a: { x: k === 'L' ? t.x2 : r.x2, y }, b: { x: k === 'L' ? r.x1 : t.x1, y }, edge: k === 'L' ? [r.x1, r.y1, r.x1, r.y2] : [r.x2, r.y1, r.x2, r.y2] }); }
-    else { const x = (Math.max(r.x1, t.x1) + Math.min(r.x2, t.x2)) / 2; out.push({ k, g: b.g, wall: t.wall, a: { x, y: k === 'T' ? t.y2 : r.y2 }, b: { x, y: k === 'T' ? r.y1 : t.y1 }, edge: k === 'T' ? [r.x1, r.y1, r.x2, r.y1] : [r.x1, r.y2, r.x2, r.y2] }); }
+    if (k === 'L' || k === 'R') { const y = (Math.max(r.y1, t.y1) + Math.min(r.y2, t.y2)) / 2; out.push({ k, g: b.g, wall: t.wall && (t.what || '벽'), a: { x: k === 'L' ? t.x2 : r.x2, y }, b: { x: k === 'L' ? r.x1 : t.x1, y }, edge: k === 'L' ? [r.x1, r.y1, r.x1, r.y2] : [r.x2, r.y1, r.x2, r.y2] }); }
+    else { const x = (Math.max(r.x1, t.x1) + Math.min(r.x2, t.x2)) / 2; out.push({ k, g: b.g, wall: t.wall && (t.what || '벽'), a: { x, y: k === 'T' ? t.y2 : r.y2 }, b: { x, y: k === 'T' ? r.y1 : t.y1 }, edge: k === 'T' ? [r.x1, r.y1, r.x2, r.y1] : [r.x1, r.y2, r.x2, r.y2] }); }
   }
   return out;
 }
@@ -5222,6 +5257,11 @@ function drawGapGuides(it) {
   // 선택 상자와 가로·세로 꼬리표 자리는 비워 둠
   const P4 = corners(it).map(q => toScreen(q.x, q.y)), bx = { x1: Math.min(...P4.map(p => p.x)), x2: Math.max(...P4.map(p => p.x)), y1: Math.min(...P4.map(p => p.y)), y2: Math.max(...P4.map(p => p.y)) };
   const placed = [{ x: (bx.x1 + bx.x2) / 2, y: (bx.y1 + bx.y2) / 2, w: bx.x2 - bx.x1 + 70, h: bx.y2 - bx.y1 + 44 }];
+  if (S.touch) { // 손가락용은 꼬리표·손잡이가 더 바깥에 있음
+    const cx = placed[0].x, cy = placed[0].y, W = bx.x2 - bx.x1, H = bx.y2 - bx.y1, gx = Math.max(W / 2 + 9, 25), gy = Math.max(H / 2 + 9, 25);
+    placed.splice(0, 1, { x: cx, y: cy, w: W, h: H }, { x: cx, y: cy + gy + 18, w: 48, h: 20 }, { x: cx + gx + 26, y: cy, w: 48, h: 20 }, { x: cx, y: cy - gy - 30, w: 26, h: 26 });
+    [-1, 1].forEach(i => [-1, 1].forEach(j => placed.push({ x: cx + i * gx, y: cy + j * gy, w: 14, h: 14 })));
+  }
   const g = el('g', { 'pointer-events': 'none', 'font-family': 'Pretendard,"Malgun Gothic",sans-serif' }, uiL);
   G.forEach(q => {
     if (q.g <= 15) { // 찰싹 붙음: 그 변을 초록으로
@@ -5235,9 +5275,9 @@ function drawGapGuides(it) {
     el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: C, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, g);
     const hor = q.k === 'L' || q.k === 'R';
     [a, b].forEach(p => el('line', hor ? { x1: p.x, y1: p.y - 5, x2: p.x, y2: p.y + 5 } : { x1: p.x - 5, y1: p.y, x2: p.x + 5, y2: p.y }, g).setAttribute('style', `stroke:${C};stroke-width:1.4px`));
-    const txt = `${q.wall ? '벽' : '가구'}까지 ${fmt(q.g)}`;
+    const txt = `${q.wall || '가구'}${S.touch ? '' : '까지'} ${fmt(q.g)}`;
     // 이름표끼리·가구 크기 꼬리표와 안 겹치는 자리를 고름
-    const fs = 11, w = txt.length * fs * 0.62 + fs * 1.1, h = fs + 8;
+    const fs = S.touch ? 10 : 11, w = txt.length * fs * 0.62 + fs * 1.1, h = fs + 8;
     const cands = [];
     [(q.k === 'L' || q.k === 'T') ? 0.42 : 0.58, 0.5, 0.25, 0.75].forEach(f => [0, -(h + 3), h + 3].forEach(o => cands.push({ x: a.x + (b.x - a.x) * f + (hor ? 0 : o * 2.2), y: a.y + (b.y - a.y) * f + (hor ? o : 0) })));
     const hit = c => placed.some(p => Math.abs(p.x - c.x) < (p.w + w) / 2 + 2 && Math.abs(p.y - c.y) < (p.h + h) / 2 + 2);
@@ -5285,10 +5325,11 @@ function overlapSet() {
   for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) if (zHit(vis[i], vis[j]) && !tucked(vis[i], vis[j]) && overlap(vis[i], vis[j])) { set.add(vis[i].id); set.add(vis[j].id); }
   return set;
 }
+const byLayer = (a, b) => layer3(a) - layer3(b);
 function renderFurniture() {
   furnL.innerHTML = '';
   const ov = overlapSet();
-  const order = [...S.items].sort((a, b) => layer3(a) - layer3(b));
+  const order = [...S.items].sort(byLayer);
   let cgBad = null; // 모자란 칸은 가구 위에 올려서 가려지지 않게
   if (S.clear) {
     const cg = el('g', { 'pointer-events': 'none' }, furnL);
@@ -5336,12 +5377,16 @@ function renderUI() {
     el('polygon', { points: P.map(p => p.x + ',' + p.y).join(' '), fill: 'none', stroke: '#2f80ed', 'stroke-width': 2 }, uiL);
     const a = it.rot * Math.PI / 180;
     const topMid = { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 };
-    const rh = { x: topMid.x + Math.sin(a) * 30, y: topMid.y - Math.cos(a) * 30 };
+    const T = S.touch, hw = it.w * S.view.k / 2, hd = it.d * S.view.k / 2, gx = T ? Math.max(hw + 9, 25) - hw : 0, gy = T ? Math.max(hd + 9, 25) - hd : 0; // 손가락용: 손잡이를 가구 바깥으로 빼서 가운데는 끌기 자리로 남김
+    const rh = { x: topMid.x + Math.sin(a) * (30 + gy), y: topMid.y - Math.cos(a) * (30 + gy) };
     el('line', { x1: topMid.x, y1: topMid.y, x2: rh.x, y2: rh.y, stroke: '#2f80ed', 'stroke-width': 1.5 }, uiL);
-    el('circle', { cx: rh.x, cy: rh.y, r: 8, fill: '#fff', stroke: '#2f80ed', 'stroke-width': 2, 'data-h': 'rot', style: 'cursor:grab' }, uiL);
+    if (T) el('circle', { cx: rh.x, cy: rh.y, r: 19, fill: 'transparent', 'data-h': 'rot' }, uiL);
+    el('circle', { cx: rh.x, cy: rh.y, r: T ? 11 : 8, fill: '#fff', stroke: '#2f80ed', 'stroke-width': 2, 'data-h': 'rot', style: 'cursor:grab' }, uiL);
     el('path', { d: `M${rh.x - 3.5} ${rh.y - 1}a3.6 3.6 0 1 1 1 3`, fill: 'none', stroke: '#2f80ed', 'stroke-width': 1.4, 'pointer-events': 'none' }, uiL);
     const sx = [-1, 1, 1, -1], sy = [-1, -1, 1, 1];
-    P.forEach((p, i) => el('rect', { x: p.x - 6, y: p.y - 6, width: 12, height: 12, rx: 2, fill: '#fff', stroke: '#2f80ed', 'stroke-width': 2, 'data-h': 'rs', 'data-sx': sx[i], 'data-sy': sy[i], style: 'cursor:nwse-resize' }, uiL));
+    P.forEach((p, i) => { p = { x: p.x + sx[i] * gx * Math.cos(a) - sy[i] * gy * Math.sin(a), y: p.y + sx[i] * gx * Math.sin(a) + sy[i] * gy * Math.cos(a) };
+      if (T) { el('line', { x1: P[i].x, y1: P[i].y, x2: p.x, y2: p.y, stroke: '#2f80ed', 'stroke-width': 1, opacity: .6, 'pointer-events': 'none' }, uiL); el('circle', { cx: p.x, cy: p.y, r: 17, fill: 'transparent', 'data-h': 'rs', 'data-sx': sx[i], 'data-sy': sy[i] }, uiL); }
+      el('rect', { x: p.x - 6, y: p.y - 6, width: 12, height: 12, rx: 2, fill: '#fff', stroke: '#2f80ed', 'stroke-width': 2, 'data-h': 'rs', 'data-sx': sx[i], 'data-sy': sy[i], style: 'cursor:nwse-resize' }, uiL); });
     // 치수 꼬리표: 가로(위쪽 변 바깥), 세로(오른쪽 변 바깥)
     const tag = (p1, p2, txt, out) => {
       const mx = (p1.x + p2.x) / 2 + out.x, my = (p1.y + p2.y) / 2 + out.y;
@@ -5353,8 +5398,8 @@ function renderUI() {
     };
     const nx = Math.sin(a), ny = -Math.cos(a);
     if (S.tags) {
-      tag(P[3], P[2], fmt(it.w), { x: -nx * 18, y: -ny * 18 });
-      tag(P[1], P[2], fmt(it.d), { x: Math.cos(a) * 26, y: Math.sin(a) * 26 });
+      tag(P[3], P[2], fmt(it.w), { x: -nx * (18 + gy), y: -ny * (18 + gy) });
+      tag(P[1], P[2], fmt(it.d), { x: Math.cos(a) * (26 + gx), y: Math.sin(a) * (26 + gx) });
     }
   }
   // 측정 중인 선/보정 점
@@ -5419,10 +5464,38 @@ function zOrder(front) {
 /* ========== 포인터 조작 ========== */
 const ptrs = new Map();
 let drag = null, pinch = null, spaceDown = false;
+// 손가락(터치)은 눌렀다 뗄 때 고른다. 두 손가락 확대나 화면 밀기 도중에 선택이 바뀌지 않게.
+const SLOP = 7;
+function setTouchUI(on) { if (S.touch !== on) { S.touch = on; renderUI(); } }
+function dragging(on) { document.body.classList.toggle('dragging', on); }
+function pickAt(cx, cy) { // 손가락 끝에서 가장 가까운 가구 (작은 가구는 12px 여유)
+  const r = svg.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, k = S.view.k; let on = null, near = null, nd = 12.01;
+  [...S.items].sort(byLayer).forEach(it => {
+    if (it.hidden) return;
+    const c = toScreen(it.x, it.y), a = -it.rot * Math.PI / 180, dx = x - c.x, dy = y - c.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+    const d = Math.hypot(Math.max(0, Math.abs(lx) - it.w * k / 2), Math.max(0, Math.abs(ly) - it.d * k / 2)), small = Math.max(it.w, it.d) * k < 44;
+    if (d === 0) { on = it; if (small) { near = it; nd = 0; } }
+    else if (d < nd && (small || !on)) { near = it; nd = d; }
+  });
+  if (!on) return near;
+  return near && near !== on && Math.max(near.w, near.d) * k < 44 && Math.max(on.w, on.d) * k > 88 && nd < 9 ? near : on; // 러그 위 작은 의자 옆을 눌렀을 때는 의자
+}
+function selectTap(it) { if (S.sel !== it.id) { S.sel = it.id; renderUI(); renderProps(); renderList(); } showRight(); keepVisible(it); }
+function cancelDrag() { // 확대로 바뀌면 끌던 것은 없던 일로
+  const d = drag; drag = null; dragging(false); svg.classList.remove('panning'); if (!d) return;
+  if (d.start && d.it) { ['x', 'y', 'w', 'd', 'rot'].forEach(q => d.it[q] = d.start[q]); renderFurniture(); renderPropsLive(); }
+  if (d.type === 'measure') { S.drawMeasure = null; hideToast(); }
+  renderUI();
+}
 svg.addEventListener('pointerdown', e => {
-  svg.setPointerCapture(e.pointerId);
+  if (e.isPrimary) { ptrs.clear(); pinch = null; } // 떼는 신호를 놓친 손가락이 남아 있지 않게
+  try { svg.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const touch = e.pointerType === 'touch';
+  if (ptrs.size === 1) setTouchUI(touch);
+  if (ptrs.size > 2) return;
   if (ptrs.size === 2) { // 두 손가락 확대
+    cancelDrag();
     const [p1, p2] = [...ptrs.values()];
     pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y), view: { ...S.view }, mid: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 } };
     drag = null; return;
@@ -5431,20 +5504,29 @@ svg.addEventListener('pointerdown', e => {
   const hEl = e.target.closest && e.target.closest('[data-h]');
   const fEl = e.target.closest && e.target.closest('[data-id]');
   if (S.tool === 'measure' && !spaceDown && e.button === 0) { const s = snapPoint(w, null, e.altKey); S.drawMeasure = { x1: s.x, y1: s.y, x2: s.x, y2: s.y, sa: s.snapped }; drag = { type: 'measure' }; renderUI(); return; }
+  if (S.tool === 'calib' && touch) { drag = { type: 'calib', w }; return; }
   if (S.tool === 'calib' && !spaceDown && e.button === 0) { S.calib.push(w); renderUI(); if (S.calib.length === 2) setTimeout(finishCalib, 30); return; }
-  if (S.tool === 'zoom' && !spaceDown && e.button === 0) { const r = svg.getBoundingClientRect(); drag = { type: 'zoombox', sx: e.clientX - r.left, sy: e.clientY - r.top, ex: e.clientX - r.left, ey: e.clientY - r.top, out: e.altKey || e.shiftKey }; return; }
-  if (S.tool === 'pan' && e.button === 0) { drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y }; svg.classList.add('panning'); return; }
+  if (S.tool === 'zoom' && !spaceDown && e.button === 0) { const r = svg.getBoundingClientRect(); drag = { type: 'zoombox', sx: e.clientX - r.left, sy: e.clientY - r.top, ex: e.clientX - r.left, ey: e.clientY - r.top, out: e.altKey || e.shiftKey, touch, cx: e.clientX, cy: e.clientY }; return; }
+  if (S.tool === 'pan' && e.button === 0) { drag = { type: 'pan', touch, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y }; svg.classList.add('panning'); return; }
   if (e.button === 1 || e.button === 2 || spaceDown) { drag = { type: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y }; svg.classList.add('panning'); return; }
   if (hEl) {
     const it = selItem();
-    drag = { type: hEl.dataset.h, before: snap(), it, start: { ...it }, sx: +hEl.dataset.sx, sy: +hEl.dataset.sy };
+    const a = it.rot * Math.PI / 180, hx = +hEl.dataset.sx * it.w / 2, hy = +hEl.dataset.sy * it.d / 2;
+    drag = { type: hEl.dataset.h, before: snap(), it, start: { ...it }, sx: +hEl.dataset.sx, sy: +hEl.dataset.sy, touch, cx: e.clientX, cy: e.clientY,
+      gx: hx ? it.x + hx * Math.cos(a) - hy * Math.sin(a) - w.x : 0, gy: hx ? it.y + hx * Math.sin(a) + hy * Math.cos(a) - w.y : 0 }; // 손잡이를 살짝 빗겨 잡아도 크기가 튀지 않게
+    return;
+  }
+  if (touch) {
+    const it = pickAt(e.clientX, e.clientY);
+    drag = it ? { type: 'move', touch, before: snap(), it, start: { ...it }, ox: w.x - it.x, oy: w.y - it.y, moved: false, cx: e.clientX, cy: e.clientY }
+      : { type: 'pan', touch, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y };
     return;
   }
   if (fEl) {
     const it = S.items.find(i => i.id === fEl.dataset.id);
     if (S.sel !== it.id) { S.sel = it.id; renderUI(); renderProps(); renderList(); }
     showRight();
-    drag = { type: 'move', before: snap(), it, ox: w.x - it.x, oy: w.y - it.y, moved: false, cx: e.clientX, cy: e.clientY };
+    drag = { type: 'move', before: snap(), it, start: { ...it }, ox: w.x - it.x, oy: w.y - it.y, moved: false, cx: e.clientX, cy: e.clientY };
     return;
   }
   if (S.sel) { S.sel = null; renderUI(); renderProps(); renderList(); hideRightMobile(); }
@@ -5467,7 +5549,7 @@ svg.addEventListener('pointermove', e => {
   const snapOn = !e.altKey;
   const sn = v => snapOn ? Math.round(v / 10) * 10 : v;
   if (drag.type === 'zoombox') { const r = svg.getBoundingClientRect(); drag.ex = e.clientX - r.left; drag.ey = e.clientY - r.top; renderUI(); return; }
-  if (drag.type === 'pan') { S.autoFit = false; S.view.x = drag.vx + e.clientX - drag.sx; S.view.y = drag.vy + e.clientY - drag.sy; applyView(); }
+  if (drag.type === 'pan') { if (drag.touch && !drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < SLOP) return; drag.moved = true; S.autoFit = false; S.view.x = drag.vx + e.clientX - drag.sx; S.view.y = drag.vy + e.clientY - drag.sy; applyView(); }
   else if (drag.type === 'measure') {
     const m0 = S.drawMeasure; let q = { x: w.x, y: w.y };
     if (e.shiftKey) { if (Math.abs(q.x - m0.x1) > Math.abs(q.y - m0.y1)) q.y = m0.y1; else q.x = m0.x1; }
@@ -5478,13 +5560,16 @@ svg.addEventListener('pointermove', e => {
     toast(`${fmt(len)} ${unitLabel()}`, 0);
   }
   else if (drag.type === 'move') {
-    if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 3) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < (drag.touch ? SLOP : 3)) return;
+    if (!drag.moved) { if (S.sel !== drag.it.id) { S.sel = drag.it.id; renderProps(); renderList(); } dragging(true); }
     drag.moved = true;
     drag.it.x = sn(w.x - drag.ox); drag.it.y = sn(w.y - drag.oy);
     if (snapOn) snapMove(drag.it);
     renderFurniture(); renderUI(); renderPropsLive();
   }
+  else if ((drag.type === 'rs' || drag.type === 'rot') && drag.touch && !drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < SLOP) return;
   else if (drag.type === 'rs') {
+    drag.moved = true; dragging(true); w.x += drag.gx; w.y += drag.gy;
     const it = drag.it, st = drag.start, a = st.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     const ox = st.x + (-drag.sx * st.w / 2) * c - (-drag.sy * st.d / 2) * s;
     const oy = st.y + (-drag.sx * st.w / 2) * s + (-drag.sy * st.d / 2) * c;
@@ -5497,6 +5582,7 @@ svg.addEventListener('pointermove', e => {
     renderFurniture(); renderUI(); renderPropsLive();
   }
   else if (drag.type === 'rot') {
+    drag.moved = true; dragging(true);
     const it = drag.it;
     let ang = Math.atan2(w.y - it.y, w.x - it.x) * 180 / Math.PI + 90;
     if (!e.shiftKey) ang = Math.round(ang / 15) * 15;
@@ -5508,24 +5594,33 @@ function endPtr(e) {
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
   svg.classList.remove('panning');
+  dragging(false);
   if (!drag) return;
   const d = drag; drag = null; // 먼저 비워야 다시 그릴 때 정렬 점선이 남지 않음
+  if (d.touch && e.type === 'pointerup' && !d.moved && (d.type !== 'zoombox' || Math.hypot(d.ex - d.sx, d.ey - d.sy) < 12)) { // 톡 누름
+    const it = pickAt(e.clientX, e.clientY);
+    if (it) { if (S.tool) setTool(null); selectTap(it); return; }
+    if (d.type === 'pan' && S.sel && !S.tool) { S.sel = null; renderUI(); renderProps(); renderList(); }
+    if (d.type !== 'zoombox') return;
+  }
+  if (d.type === 'calib') { S.calib.push(d.w); renderUI(); if (S.calib.length === 2) setTimeout(finishCalib, 30); return; }
   if (d.type === 'zoombox') {
     const bw = Math.abs(d.ex - d.sx), bh = Math.abs(d.ey - d.sy);
     if (bw < 12 && bh < 12) zoomAt(d.out ? 1 / 1.6 : 1.6, d.sx, d.sy);
-    else { const a = toWorld(Math.min(d.sx, d.ex) + svg.getBoundingClientRect().left, Math.min(d.sy, d.ey) + svg.getBoundingClientRect().top), b = toWorld(Math.max(d.sx, d.ex) + svg.getBoundingClientRect().left, Math.max(d.sy, d.ey) + svg.getBoundingClientRect().top); zoomToBox(a.x, a.y, b.x, b.y, 0); }
+    else { const a = toWorld(Math.min(d.sx, d.ex) + svg.getBoundingClientRect().left, Math.min(d.sy, d.ey) + svg.getBoundingClientRect().top), b = toWorld(Math.max(d.sx, d.ex) + svg.getBoundingClientRect().left, Math.max(d.sy, d.ey) + svg.getBoundingClientRect().top); zoomToBox(a.x, a.y, b.x, b.y, 0); if (d.touch) setTool(null); }
     renderUI(); return;
   }
   if (d.type === 'measure') {
     const m = S.drawMeasure; S.drawMeasure = null; hideToast();
     if (m && Math.hypot(m.x2 - m.x1, m.y2 - m.y1) > 30) S.measures.push(m);
     renderMeasures(); renderUI();
-  } else if (d.before) { commit(d.before); renderAll(); }
+  } else if (d.before) { commit(d.before); renderAll(); if (d.touch && d.moved) { showRight(); keepVisible(d.it); } }
   else renderUI();
 }
 svg.addEventListener('pointerup', endPtr);
 svg.addEventListener('pointercancel', endPtr);
 svg.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault()); // 아이폰에서 페이지 자체가 커지는 것 막기
 svg.addEventListener('wheel', e => {
   e.preventDefault();
   const r = svg.getBoundingClientRect();
@@ -5653,23 +5748,24 @@ function renderProps() {
       <div class="pg"><div class="pt">${S.mode === '3d' ? '3D 보기' : '사용법'}</div>${S.mode === '3d' ? `
       <div class="st" style="font-weight:600;font-size:12.5px">벽 진하기</div><div class="slider"><input type="range" id="wallOp" min="0" max="100" value="${Math.round((1 - wallOpacity) * 100)}"><span id="wallOpV">${Math.round((1 - wallOpacity) * 100)}%</span></div>` : `
       <p class="small">· 가구 끌기 = 이동, 모서리 = 크기, 위쪽 동그라미 = 회전<br>· R = 90° 회전, Delete = 삭제, Ctrl+D = 복제<br>· 화살표 = 1cm 이동 (Shift = 10cm)<br>· 빈 곳 끌기 = 화면 이동, 휠 = 확대/축소<br>· 벽 가까이 끌면 찰싹 붙고(초록 선), 선택하면 벽까지 거리 표시 · Alt 누르고 끌기 = 붙기 끄기</p>`}</div>`;
+    if (innerWidth <= 900) hideRightMobile();
     const wo = $('wallOp');
     if (wo) wo.oninput = () => { wallOpacity = 1 - wo.value / 100; $('wallOpV').textContent = wo.value + '%'; applyWallOpacity(); };
     return;
   }
   const u = unitLabel(), cv = v => S.unit === 'cm' ? Math.round(v) / 10 : Math.round(v);
-  box.innerHTML = `<div class="pg"><div class="pt">제품 정보<button class="ib mobclose" id="pClose" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-    <div class="ig"><div class="f full"><label>이름</label><input id="pName" value="${esc(it.name)}"></div>
+  box.innerHTML = `<div class="pg"><div class="pt"><span class="pc">제품 정보</span><span class="mob pnm">${esc(it.name)}</span><button class="ib mobclose pmore" id="pMore" title="${S.sheet ? '간단히' : '자세히'}">${S.sheet ? '간단히' : '자세히'}</button><button class="ib mobclose" id="pClose" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="ig sz"><div class="f full more"><label>이름</label><input id="pName" value="${esc(it.name)}"></div>
     <div class="f"><label>가로 W (${u})</label><input type="number" id="pW" value="${cv(it.w)}"></div>
     <div class="f"><label>세로 D (${u})</label><input type="number" id="pD" value="${cv(it.d)}"></div>
     <div class="f"><label>높이 H (${u})</label><input type="number" id="pH" value="${cv(it.h)}"></div>
-    <div class="f"><label>회전 (°)</label><input type="number" id="pR" value="${Math.round(it.rot)}"></div>
-    <div class="f"><label>위치 X (${u})</label><input type="number" id="pX" value="${cv(it.x)}"></div>
-    <div class="f"><label>위치 Y (${u})</label><input type="number" id="pY" value="${cv(it.y)}"></div></div>
-    <div class="rot"><button id="pRl">⟲ 90°</button><button id="pRr">⟳ 90°</button><button id="pFlip" title="문 여는 쪽이나 코너 방향을 반대로">${it.kind.startsWith('door') ? '여는 쪽 반대로' : '좌우 뒤집기'}</button></div></div>
+    <div class="f more"><label>회전 (°)</label><input type="number" id="pR" value="${Math.round(it.rot)}"></div>
+    <div class="f more"><label>위치 X (${u})</label><input type="number" id="pX" value="${cv(it.x)}"></div>
+    <div class="f more"><label>위치 Y (${u})</label><input type="number" id="pY" value="${cv(it.y)}"></div></div>
+    <div class="rot"><button id="pRl">⟲ 90°</button><button id="pRr">⟳ 90°</button><button id="pFlip" title="문 여는 쪽이나 코너 방향을 반대로"><span class="pc">${it.kind.startsWith('door') ? '여는 쪽 반대로' : '좌우 뒤집기'}</span><span class="mob">뒤집기</span></button><button class="mob" id="pDup2">복제</button><button class="mob" id="pDel2" style="color:#c0392b">삭제</button></div></div>
     ${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : it.elev != null ? `<div class="pg"><div class="pt">놓는 높이</div><div class="ig"><div class="f full"><label>바닥에서 아래쪽 끝까지 (${u})</label><input type="number" id="pElev" value="${cv(it.elev)}"></div></div></div>` : ''}
-    <div class="pg"><div class="pt">색상</div><div class="sw">${SWATCH.map(c => `<button class="swc${c === it.color ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" id="pC" value="${it.color}" title="직접 고르기"></div></div>
-    <div class="pg"><div class="acts2"><button class="btn" id="pDup">복제</button><button class="btn" id="pDel" style="color:#c0392b">삭제</button><button class="btn" id="pFront">맨 앞으로</button><button class="btn" id="pBack">맨 뒤로</button></div></div>`;
+    <div class="pg"><div class="pt pc">색상</div><div class="sw swl">${SWATCH.map(c => `<button class="swc${c === it.color ? ' on' : ''}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" id="pC" value="${it.color}" title="직접 고르기"></div></div>
+    <div class="pg more"><div class="acts2"><button class="btn pc" id="pDup">복제</button><button class="btn pc" id="pDel" style="color:#c0392b">삭제</button><button class="btn" id="pFront">맨 앞으로</button><button class="btn" id="pBack">맨 뒤로</button></div></div>`;
   const toMm = v => S.unit === 'cm' ? v * 10 : v;
   const num = (id, fn) => { $(id).onchange = () => { const v = parseFloat($(id).value); if (!isFinite(v)) return renderProps(); updateSel(it => fn(it, v)); }; };
   $('pName').onchange = () => updateSel(it => it.name = $('pName').value.trim() || KIND[it.kind].name);
@@ -5686,8 +5782,9 @@ function renderProps() {
   $('pC').onchange = () => updateSel(it => it.color = $('pC').value);
   if (it.kind === 'walltv') bindTvProps(toMm);
   if ($('pElev')) num('pElev', (it, v) => it.elev = Math.max(0, Math.min(CEIL - 50, Math.round(toMm(v)))));
-  $('pDup').onclick = () => dupSel();
-  $('pDel').onclick = () => delSel();
+  $('pDup').onclick = $('pDup2').onclick = () => dupSel();
+  $('pDel').onclick = $('pDel2').onclick = () => delSel();
+  $('pMore').onclick = () => { S.sheet = !S.sheet; $('right').classList.toggle('open', S.sheet); renderProps(); box.scrollTop = 0; const n = S.nudge; if (n && S.view.k === n.k && S.view.x === n.x && S.view.y === n.to) { S.view.y = n.from; S.autoFit = n.fit; S.nudge = null; applyView(); } keepVisible(it); };
   $('pFront').onclick = () => zOrder(true);
   $('pBack').onclick = () => zOrder(false);
   $('pClose').onclick = () => { S.sel = null; renderAll(); hideRightMobile(); };
@@ -5711,7 +5808,20 @@ function renderPropsLive() {
   $('pW').value = cv(it.w); $('pD').value = cv(it.d); $('pX').value = cv(it.x); $('pY').value = cv(it.y); $('pR').value = Math.round(it.rot);
 }
 function showRight() { if (innerWidth <= 900) { $('right').classList.add('show'); closeLeftMobile(); } }
-function hideRightMobile() { $('right').classList.remove('show'); }
+function hideRightMobile() {
+  $('right').classList.remove('show');
+  const n = S.nudge; S.nudge = null; // 창 때문에 올려 둔 화면은 제자리로
+  if (n && S.view.k === n.k && S.view.x === n.x && S.view.y === n.to) { S.view.y = n.from; S.autoFit = n.fit; applyView(); }
+}
+// 고른 가구가 아래 창에 가려지면 화면을 그만큼 올림
+function keepVisible(it) {
+  if (innerWidth > 900 || S.mode !== '2d' || !it) return;
+  const s = stage.getBoundingClientRect(), r = $('right').getBoundingClientRect(); if (!r.height || r.width < s.width * .7) return;
+  const P = corners(it).map(q => toScreen(q.x, q.y).y), lo = Math.max(...P), hi = Math.min(...P), top = r.top - s.top;
+  const up = Math.min(lo + 34 - top, Math.max(0, hi - 60)); if (lo + 6 <= top || up <= 0) return;
+  const from = S.nudge && S.nudge.to === S.view.y ? S.nudge.from : S.view.y, fit = S.nudge ? S.nudge.fit : S.autoFit;
+  S.view.y -= up; S.autoFit = false; S.nudge = { from, to: S.view.y, k: S.view.k, x: S.view.x, fit }; applyView();
+}
 
 /* ========== 미니맵 ========== */
 const mini = $('mini'), mctx = mini.getContext('2d');
@@ -6756,7 +6866,7 @@ const last = localStorage.getItem(LS + 'last');
 selectType(D.types.find(t => t.id === last) ? last : (D.types.find(t => t.id === '84A') ? '84A' : D.types[0].id));
 if (innerWidth <= 900) closeLeftMobile();
 /* ========== 새 버전 알림: 열어 둔 화면이 옛 버전이면 알려 준다 (놓은 가구는 저장돼 있어 그대로 남음) ========== */
-const VER = '791caa8546';
+const VER = '1276a3c422';
 let verT = 0;
 async function checkVer() {
   if (!/^https?:$/.test(location.protocol) || Date.now() - verT < 30000) return;

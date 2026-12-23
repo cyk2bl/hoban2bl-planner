@@ -65,7 +65,8 @@ function init3D() {
     R3.n = i; R3.present(); R3.note(i / Q3.frames);
   };
   let last = -1; R3.note = k => { const el = $('v3note'); if (!el) return; const p = Math.round(k * 20) * 5; if (p === last) return; last = p; el.textContent = p && p < 100 ? `실사로 그리는 중 ${p}%` : ''; el.style.display = p && p < 100 ? 'block' : 'none'; };
-  R3.loop = () => { if (!R3.running) return; requestAnimationFrame(R3.loop); if (document.hidden) return; resize3D(); ctl.update(); R3.step(); };
+  let t0 = 0; R3.loop = t => { if (!R3.running) return; requestAnimationFrame(R3.loop); const dt = Math.max(0, (t - t0) / 1000) || 0; t0 = t; if (document.hidden) return; resize3D(); if (WK3.on) walk3(dt); else ctl.update(); R3.step(); };
+  bindWalk3(renderer.domElement);
   renderer.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); toast('3D 화면이 멈췄어요. 새로고침하면 다시 나와요 (배치는 그대로 있어요)', 4000); });
   renderer.domElement.addEventListener('webglcontextrestored', () => { R3.dirty = true; R3.n = 0; });
   return R3;

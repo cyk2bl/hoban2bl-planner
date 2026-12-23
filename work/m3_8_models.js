@@ -58,5 +58,5 @@ function furniture3D(T, it) {
   const g = bake3(inner), el = it.elev != null ? it.elev : it.kind === 'walltv' ? TV_CENTER - it.h / 2 : (KIND[it.kind] && KIND[it.kind].elev) || 0;
   g.position.set(M(it.x), M(el), M(it.y)); g.rotation.y = -it.rot * Math.PI / 180; if (it.flip) g.scale.x = -1; g.userData.kind = it.kind; return g;
 }
-function sync3DFurniture() { if (!R3) return; const { T, groups } = R3; clearGroup(groups.furn); S.items.forEach(it => { if (!it.hidden) groups.furn.add(furniture3D(T, it)); }); R3.dirty = true; }
-window.__p3 = { get R3() { return R3; }, cardSVG, CATALOG, MODEL3, BETTER3, ICON2, KIND, camPreset, furniture3D, get wallOpacity() { return wallOpacity; }, set wallOpacity(v) { wallOpacity = v; applyWallOpacity(); }, Q3 }; // 점검용
+function sync3DFurniture() { if (!R3) return; const { T, groups } = R3; clearGroup(groups.furn); S.items.forEach(it => { if (!it.hidden) groups.furn.add(furniture3D(T, it)); }); WK3.solids = null; R3.dirty = true; }
+window.__p3 = { get R3() { return R3; }, cardSVG, CATALOG, MODEL3, BETTER3, ICON2, KIND, camPreset, furniture3D, get wallOpacity() { return wallOpacity; }, set wallOpacity(v) { wallOpacity = v; applyWallOpacity(); }, Q3, get WK3() { return WK3; }, solids3, free3: (x, z, r) => free3(x, z, r), go3: (x, z) => go3(x, z) }; // 점검용

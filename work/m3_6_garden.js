@@ -51,7 +51,7 @@ function applyWallOpacity() {
   R3.groups.plan.traverse(n => { if (n.isMesh && (n.material === R3.wallMat || n.material === R3.capMat)) n.castShadow = wallOpacity < .5; }); R3.dirty = true;
 }
 function camPreset(kind) {
-  const p = planSize(), { cam, ctl } = R3; resize3D();
+  const p = planSize(), { cam, ctl } = R3; resize3D(); walkOff();
   const see = (fov, el, az, k) => { // 집 전체가 화면에 꽉 차게
     cam.fov = fov; cam.updateProjectionMatrix(); el *= Math.PI / 180; az *= Math.PI / 180; const b = R3.rect || [0, 0, M(p.w), M(p.h)], tv = Math.tan(fov * Math.PI / 360), t = V3((b[0] + b[2]) / 2, 0, (b[1] + b[3]) / 2), v = V3(); let r = 30;
     for (let i = 0; i < 14; i++) {
@@ -62,10 +62,9 @@ function camPreset(kind) {
     }
     cam.position.set(t.x + Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, t.z + Math.cos(az) * Math.cos(el) * r); ctl.target.copy(t); };
   const f = (window.FX3D || {})[S.type.id], L = f && f.win.find(q => q[0] === 'L');
-  ctl.minDistance = kind === 'eye' ? .05 : .4;
   if (kind === 'top') see(24, 89.9, 0, 1);
   else if (kind === 'eye' && L) { // 거실 안쪽에 서서 큰 창을 바라봄
-    const mx = L[1] + L[3] / 2, my = L[2] + L[4] / 2, a = R3.toW(mx, my - 4.9 / PX), b = R3.toW(mx, my); cam.fov = 64; cam.position.set(a[0], 1.55, a[1]); ctl.target.set(a[0] + (b[0] - a[0]) * .45, 1.2, a[1] + (b[1] - a[1]) * .45);
+    const mx = L[1] + L[3] / 2, my = L[2] + L[4] / 2, a = R3.toW(mx, my - 4.9 / PX), b = R3.toW(mx, my); walkOn(a[0], a[1], Math.atan2(a[0] - b[0], a[1] - b[1])); R3.dirty = true; return;
   } else if (kind === 'persp') see(34, 38, 24, 1);
   else see(26, 50, cam.aspect < .8 ? -62 : -34, 1);
   cam.updateProjectionMatrix(); ctl.update(); R3.dirty = true;

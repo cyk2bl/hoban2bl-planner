@@ -1,11 +1,13 @@
 # 데이터(평면 그림·축척·3D 벽·치수선)를 만들어 앱 HTML에 넣고 ../index.html 을 만든다.
-# 사용: py build.py [앱html경로=app.html]
+# 사용: py -X utf8 build.py          → ../index.html, ../version.txt
+#       py -X utf8 build.py --trial  → ../시험판.html 만 만든다 (공개용 파일은 그대로)
 import base64, hashlib, io, json, sys
 from collections import deque
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import mk_model3d
 import plan_dims
 import real99
 
@@ -123,7 +125,9 @@ def glyphs(im):
 
 
 def main():
-    app = W / (sys.argv[1] if len(sys.argv) > 1 else "app.html")
+    trial = "--trial" in sys.argv
+    names = [a for a in sys.argv[1:] if not a.startswith("--")]
+    app = W / (names[0] if names else "app.html")
     anchors = json.loads((W / "anchors.json").read_text(encoding="utf-8"))
     areas = {a["id"]: a for a in json.loads((W / "areas.json").read_text(encoding="utf-8"))}
     types = []
@@ -198,10 +202,18 @@ def main():
     assert "/*__THREE__*/" in html and "/*__PLAN_DATA__*/" in html
     html = html.replace("/*__THREE__*/", three.replace("</script", "<\\/script"), 1)
     html = html.replace("/*__PLAN_DATA__*/", "window.PLAN_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";", 1)
+    BASE_ONLY = "--base" in sys.argv  # 3D·추가 제품을 넣기 전 상태 (비교용)
+    if not BASE_ONLY:
+        html = mk_model3d.apply(html)
     assert html.count("__VER__") == 1
     ver = hashlib.sha256(html.encode()).hexdigest()[:10]  # 열어 둔 옛 화면에 새 버전을 알리는 표시
     html = html.replace("__VER__", ver)
-    (ROOT / "index.html").write_text(html, encoding="utf-8")
+    if trial or BASE_ONLY:
+        out = ROOT / "시험판.html"
+        out.write_text(html.replace("<title>", "<title>[시험] ", 1) if trial else html, encoding="utf-8", newline="\n")
+        print(out.name, ver)
+        return
+    (ROOT / "index.html").write_text(html, encoding="utf-8", newline="\n")
     (ROOT / "version.txt").write_text(ver, encoding="ascii")
     (W / "build_report.txt").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(report))

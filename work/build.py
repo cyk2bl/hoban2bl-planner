@@ -1,7 +1,7 @@
 # 데이터(평면 그림·축척·3D 벽·치수선)를 만들어 앱 HTML에 넣고 ../index.html 을 만든다.
 # 사용: py -X utf8 build.py          → ../index.html, ../version.txt
 #       py -X utf8 build.py --trial  → ../시험판.html 만 만든다 (공개용 파일은 그대로)
-import base64, hashlib, io, json, sys
+import hashlib, json, sys
 from collections import deque
 from pathlib import Path
 import numpy as np
@@ -79,49 +79,15 @@ def rects(mask):
     return out
 
 
-def clean_label(im):
-    """평면 바깥에 잘린 채 남은 '가변형 벽체' 빨간 점선 글상자를 지운다"""
-    a = np.array(im).astype(int)
-    h, w, _ = a.shape
-    dark = (a < 70).all(axis=2)
-    red = (a[..., 0] > 170) & (a[..., 1] < 110) & (a[..., 2] < 110)
-    for side in ("bottom", "left"):
-        # 글상자가 있는 가장자리 띠에서 빨간 점선이 시작되는 곳을 찾는다
-        if side == "bottom":
-            ys, xs = np.nonzero(red[int(h * .955):]); ys = ys + int(h * .955)
-            if len(xs) > 12:
-                a[max(0, ys.min() - 1):, max(0, xs.min() - 3):xs.max() + 4] = 255
-        else:
-            ys, xs = np.nonzero(red[:, :int(w * .14)])
-            if len(xs) > 12 and h > w:
-                a[max(0, ys.min() - 3):ys.max() + 4, :xs.max() + 4] = 255
-    return Image.fromarray(a.astype(np.uint8))
-
-
-def glyphs(im):
-    """그림 속 번호 동그라미(①②…) 자리: 평면을 뒤집거나 돌려도 숫자는 바로 보이게 다시 찍는 데 쓴다"""
-    a = np.asarray(im).astype(int)
-    m = (a < 105).all(axis=2)
-    h, w = m.shape
-    seen = np.zeros_like(m)
-    out = []
-    for y0, x0 in zip(*np.nonzero(m)):
-        if seen[y0, x0]:
-            continue
-        q = deque([(y0, x0)]); seen[y0, x0] = True; pix = []
-        while q:
-            y, x = q.popleft(); pix.append((y, x))
-            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                yy, xx = y + dy, x + dx
-                if 0 <= yy < h and 0 <= xx < w and m[yy, xx] and not seen[yy, xx]:
-                    seen[yy, xx] = True; q.append((yy, xx))
-        p = np.array(pix); (t, l), (b, r) = p.min(0), p.max(0)
-        bw, bh = r - l + 1, b - t + 1
-        if 17 <= bw <= 28 and 17 <= bh <= 28 and abs(bw - bh) <= 4 and .4 < len(pix) / (bw * bh) < .84:
-            c = im.crop((l, t, r + 1, b + 1)); corner = (np.asarray(c).astype(int)[[0, 0, -1, -1], [0, -1, 0, -1]].min(axis=1) > 100).sum()
-            if corner >= 3 and (np.asarray(c).min(axis=2) > 170).sum() > 12:  # 네 귀퉁이는 바닥, 안에는 흰 숫자
-                out.append([int(l) - 1, int(t) - 1, int(bw) + 2, int(bh) + 2])
-    return out
+def plan2d(types):
+    """선으로 그리는 평면도: 좌표(plan2d.json)·방 이름(rooms.json)·그리기 코드(plan2d.js)"""
+    P = json.loads((W / "plan2d.json").read_text(encoding="utf-8"))
+    for t in types:
+        assert (P[t["id"]]["W"], P[t["id"]]["H"]) == (t["imgW"], t["imgH"]), t["id"]  # 벽 좌표와 같은 자리여야 함
+    js = (W / "plan2d.js").read_text(encoding="utf-8")
+    assert "</script" not in js.lower()
+    return ("window.PLAN2D=" + json.dumps(P, ensure_ascii=False, separators=(",", ":")) + ";\nwindow.ROOMS2D="
+            + json.dumps(json.loads((W / "rooms.json").read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")) + ";\n" + js)
 
 
 def main():
@@ -177,20 +143,14 @@ def main():
                      "info": [["치수선", "전열 도면 기준"], ["'약' 붙은 값", "평면 그림에서 환산"]]}
             mx = my = real99.S
             report.append(f"   {t} 치수선 {len(real)}개(도면값 {sum('ap' not in r for r in real)}), 벽 {len(walls)}개, {msg}")
-        im = clean_label(im)
-        gl = glyphs(im)
-        report.append(f"   {t} 번호 동그라미 {len(gl)}개")
-        buf = io.BytesIO()
-        im.save(buf, "WEBP", quality=88, method=6)
         ar = areas.get(t, {})
         g = t[:2]
         types.append({
             "id": t, "group": g, "label": f"{g}㎡{t[2]}", "households": ar.get("households"),
             "area": {"전용": ar.get("전용"), "공급": ar.get("공급"), "계약": ar.get("계약")},
-            "img": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(),
             "imgW": im.width, "imgH": im.height, "mmPerPxX": round(mx, 4), "mmPerPxY": round(my, 4),
-            "walls": walls, "dims": dims, "glyphs": gl, **extra,
-            "note": f"평면 그림: 분양 홈페이지 세대정보 {g}㎡{t[2]} · 치수 기준: " + (
+            "walls": walls, "dims": dims, **extra,
+            "note": f"평면: 분양 홈페이지 세대정보 {g}㎡{t[2]} 평면도를 그대로 따라 선으로 다시 그림 · 치수 기준: " + (
                 "입주예정자 제공 99타입 실측 치수" + (" · 99A 구조로 잰 값을 같은 구조인 99B에도 적용" if t == "99B" else "") if t.startswith("99") else
                 f"2021.03 사업계획승인 전열설비 평면도(확장형) {SHEET[t]} · 입주 후 실측이 아니라 실제와 몇 cm 다를 수 있음"),
         })
@@ -201,7 +161,7 @@ def main():
     html = html.replace("/*__PRODUCTS__*/", (W / "products.js").read_text(encoding="utf-8"))
     assert "/*__THREE__*/" in html and "/*__PLAN_DATA__*/" in html
     html = html.replace("/*__THREE__*/", three.replace("</script", "<\\/script"), 1)
-    html = html.replace("/*__PLAN_DATA__*/", "window.PLAN_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";", 1)
+    html = html.replace("/*__PLAN_DATA__*/", "window.PLAN_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n" + plan2d(types), 1)
     BASE_ONLY = "--base" in sys.argv  # 3D·추가 제품을 넣기 전 상태 (비교용)
     if not BASE_ONLY:
         html = mk_model3d.apply(html)

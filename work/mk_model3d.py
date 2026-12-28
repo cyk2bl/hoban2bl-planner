@@ -37,22 +37,22 @@ def apply(src):
     print({k: (len(v["w"]), len(v["foot"])) for k, v in fx.items()})
 
     # 추가 제품
-    prods = "\n".join((work / n).read_text(encoding="utf-8") for n in ["products2_식물.js", "products3_장식.js", "products4_가구.js", "products5_기타.js"] if (work / n).exists())
+    prods = "\n".join((work / n).read_text(encoding="utf-8") for n in ["products2_식물.js", "products3_장식.js", "products4_가구.js", "products5_기타.js", "products6_가전.js"] if (work / n).exists())
     prods += "\nCATALOG.find(c => c.kind === 'plant').cat2 = 'plant'; CATALOG.find(c => c.kind === 'lamp').cat2 = 'deco';\n"
     src = one(src, "// 벽걸이 TV: 인치 → 크기", prods + "// 벽걸이 TV: 인치 → 크기")
     # 납작한 것(러그·잔디), 위에 걸리는 것(조명·액자)
-    src = one(src, "S.items.filter(o => o !== it && !o.hidden && o.kind !== 'rug')", "S.items.filter(o => o !== it && !o.hidden && !FLAT.has(o.kind) && !(KIND[o.kind] || {}).elev)")
+    src = one(src, "S.items.filter(o => o !== it && !o.hidden && o.kind !== 'rug')", "S.items.filter(o => o !== it && !o.hidden && !FLAT.has(o.kind) && !(KIND[o.kind] || {}).elev && !skip6(o, it))")
     src = one(src, "vis = S.items.filter(i => !i.hidden && i.kind !== 'rug')", "vis = S.items.filter(i => !i.hidden && !FLAT.has(i.kind))")
     src = one(src, "(a, b) => (a.kind === 'rug' ? 0 : 1) - (b.kind === 'rug' ? 0 : 1)", "(a, b) => layer3(a) - layer3(b)")
     # 100%가 '꽉 찬 벽'이라 이름을 바로잡음
     src = one(src, '벽 투명도', '벽 진하기')
-    src = one(src, "function overlapSet() {", "const layer3 = i => FLAT.has(i.kind) ? 0 : (KIND[i.kind] || {}).elev ? 2 : 1;\nfunction overlapSet() {")
+    src = one(src, "function overlapSet() {", "const layer3 = i => FLAT.has(i.kind) ? 0 : (KIND[i.kind] || {}).elev || i.elev > 0 ? 2 : 1;\nfunction overlapSet() {")
     src = one(src, "S.items.filter(i => !i.hidden && i.kind !== 'rug').reduce", "S.items.filter(i => !i.hidden && !FLAT.has(i.kind) && !(i.elev > 0)).reduce")
     src = one(src, "S.items.some(o => o !== it && !o.hidden && o.kind !== 'rug' && overlap(z.box, o))", "S.items.some(o => o !== it && !o.hidden && !FLAT.has(o.kind) && !(o.kind !== 'walltv' && o.elev > 0) && overlap(z.box, o))")
     src = one(src, "rot: 0, color: c.color };\n  if (kind === 'walltv')", "rot: 0, color: c.color };\n  if (c.elev != null) it.elev = c.elev;\n  if (kind === 'walltv')")
     # 높이 넣는 칸 (걸거나 올려 두는 제품)
-    src = one(src, "${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : ''}", "${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : it.elev != null ? `<div class=\"pg\"><div class=\"pt\">놓는 높이</div><div class=\"ig\"><div class=\"f full\"><label>바닥에서 아래쪽 끝까지 (${u})</label><input type=\"number\" id=\"pElev\" value=\"${cv(it.elev)}\"></div></div></div>` : ''}")
-    src = one(src, "  if (it.kind === 'walltv') bindTvProps(toMm);", "  if (it.kind === 'walltv') bindTvProps(toMm);\n  if ($('pElev')) num('pElev', (it, v) => it.elev = Math.max(0, Math.min(CEIL - 50, Math.round(toMm(v)))));")
+    src = one(src, "${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : ''}", "${realHTML(it, u)}${it.kind === 'walltv' ? tvPropsHTML(it, u, cv) : it.elev != null ? `<div class=\"pg\"><div class=\"pt\">놓는 높이</div><div class=\"ig\"><div class=\"f full\"><label>바닥에서 아래쪽 끝까지 (${u})</label><input type=\"number\" id=\"pElev\" value=\"${cv(it.elev)}\"></div></div>${KIND[it.kind].sit ? (it.fixEl ? '<button class=\"btn\" id=\"pAutoEl\" style=\"margin-top:8px\">높이 저절로 맞추기</button>' : `<p class=\"small\" style=\"margin-top:6px\">${KIND[it.kind].sit === 1 ? '책상·TV장·조리대 위에 놓으면 높이가 저절로 맞춰져요.' : '세탁기 위에 놓으면 저절로 쌓여요.'}</p>`) : ''}</div>` : ''}")
+    src = one(src, "  if (it.kind === 'walltv') bindTvProps(toMm);", "  if (it.kind === 'walltv') bindTvProps(toMm);\n  if ($('pElev')) num('pElev', (it, v) => { it.elev = Math.max(0, Math.min(CEIL - 50, Math.round(toMm(v)))); if (KIND[it.kind].sit) it.fixEl = 1; });\n  if ($('pAutoEl')) $('pAutoEl').onclick = () => updateSel(it => { delete it.fixEl; });\n  bindReal(box);")
 
     # 3D 코드 바꾸기
     parts = ["m3_1_material.js", "m3_2_leaf.js", "m3_3_shape.js", "m3_4_render.js", "m3_5_house.js", "m3_6_garden.js", "m3_7_furn.js", "m3_8_models.js", "m3_9_walk.js"]

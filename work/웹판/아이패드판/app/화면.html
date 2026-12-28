@@ -1,0 +1,35 @@
+<div id="app">
+  <header id="bar">
+    <button class="ic" id="bPanel" aria-label="왼쪽 목록 열고 닫기">%panel%</button>
+    <button id="bType" aria-label="평면 타입 바꾸기"><b id="tName"></b><small id="tInfo"></small>%down%</button>
+    <div class="seg" id="slots" role="group" aria-label="배치안"></div>
+    <div class="sp"></div>
+    <div class="seg" id="vseg" role="group" aria-label="보는 방법"><button data-v="2d">평면</button><button data-v="split">나란히</button><button data-v="3d">3D</button></div>
+    <div class="sp"></div>
+    <button class="ic" id="bUndo" aria-label="되돌리기">%undo%</button><button class="ic" id="bRedo" aria-label="다시 하기">%redo%</button>
+    <span class="vl"></span>
+    <button class="ic" id="bNight" aria-label="낮과 밤, 조명">%moon%</button><button class="ic" id="bHelp" aria-label="사용법">%help%</button><button class="ic" id="bView" aria-label="보기 설정">%tune%</button><button class="ic" id="bSave" aria-label="저장과 공유">%share%</button>
+  </header>
+  <main id="main">
+    <aside id="panel">
+      <nav class="tabs" id="tabs"><button data-t="furn">가구</button><button data-t="edit">상세</button><button data-t="deco">꾸미기</button><button data-t="list">목록<em id="nItems"></em></button></nav>
+      <section class="tab" id="tab-furn"><div class="chips" id="chips"></div><div class="find" id="find">%find%<input id="q" type="text" placeholder="가구 찾기" autocomplete="off" enterkeyhint="search" aria-label="가구 찾기"><button id="qx" aria-label="지우기">%x%</button></div><div class="scr"><div id="cards"></div></div></section>
+      <section class="tab" id="tab-edit"><div class="scr" id="edit"></div></section>
+      <section class="tab" id="tab-deco"><div class="scr" id="deco"></div></section>
+      <section class="tab" id="tab-list"><div class="scr" id="list"></div></section>
+    </aside>
+    <div id="work">
+      <div id="stage"><canvas id="plan"></canvas><canvas id="top" aria-label="평면도"></canvas>
+        <div id="rail"><button id="rFit">%fit%전체</button><button id="rIn" aria-label="크게">%plus%크게</button><button id="rOut" aria-label="작게">%minus%작게</button><hr><button data-tool="measure">%ruler%재기</button><button data-tool="memo">%pen%메모</button><button data-tool="multi">%multi%여러 개</button><button id="rPath">%walk%통로</button></div>
+        <div id="hint">가구를 끌어다 놓아 보세요<small>톡 누르면 가운데에 놓여요</small></div>
+        <div id="ctx"></div>
+      </div>
+      <div id="gut" role="separator" aria-label="화면 나누는 선"></div>
+      <div id="v3wrap"><div id="v3d"></div><div class="v3note" id="v3note"></div><button id="bCamAll" hidden>집 전체 보기</button>%%WALK%%
+        <div id="c3"><button data-cam="iso">비스듬히</button><button data-cam="persp">앞에서</button><button data-cam="top">위에서</button><button data-cam="eye" id="bCamEye">집 안 걷기</button><button id="bDark">밤</button><button id="bTree" class="on">나무</button><label>벽<input type="range" id="wallOp" min="0" max="100" value="100" aria-label="벽 진하기"></label></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="mini"></div><div id="ghost"></div><div id="toast" role="status"></div>
+<div class="pop" id="popLight"></div><div class="pop" id="popView"></div><div class="pop" id="popSave"></div><div id="veil"></div><input type="file" id="fIn" accept=".json,application/json" hidden>

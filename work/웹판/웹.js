@@ -1,5 +1,5 @@
 /* ========== 웹판: 아이패드판을 PC·휴대폰에서도 쓰기 좋게 덧붙인 것 ==========
-   ① 휴대폰 화면  ② PC 마우스  ③ 실치수·돌리기·초기화 단추  ④ 예전 웹판 배치 이어받기  ⑤ 사용법  ⑥ 새 버전 알림
+   ① 휴대폰 화면  ② PC 마우스  ③ 실치수·좌우 반전·돌리기·초기화 단추  ④ 예전 웹판 배치 이어받기  ⑤ 사용법  ⑥ 새 버전 알림
    아이패드판 코드는 고치지 않고, 여기서 함수를 감싸거나 바꾼다. boot() 바로 앞에 들어간다. */
 
 /* ---- ① 휴대폰: 위 막대 두 줄, 도구는 아래 한 줄, 가구를 고르면 그 줄이 가구 단추로 바뀐다 ---- */
@@ -40,11 +40,18 @@ const _tapOne = tapOne; tapOne = function (e, d) {
   _tapOne(e, d);
 };
 
-/* ---- ③ 실치수·돌리기·초기화 ---- */
-function webSync() { const b = $('rReal'); if (b) { b.classList.toggle('on', !!S.opt.real); b.setAttribute('aria-pressed', !!S.opt.real); } }
+/* ---- ③ 실치수·좌우 반전·돌리기·초기화 ---- */
+function webSync() { const b = $('rReal'); if (b) { b.classList.toggle('on', !!S.opt.real); b.setAttribute('aria-pressed', !!S.opt.real); } const f = $('rFlip'), m = !!(S.type && turnOf().f); if (f) { f.classList.toggle('on', m); f.setAttribute('aria-pressed', m); } }
 function toggleReal() { S.opt.real = !S.opt.real; saveOpt(); fixSync(); need(true); toast(S.opt.real ? (S.type.id.startsWith('99') ? '직접 잰 치수를 켰어요' : '방 안 치수를 켰어요. ‘약’은 평면에서 잰 값이에요') : '방 안 치수를 껐어요', 1800); }
+/* 좌우 반전: 같은 타입이라도 좌우가 반대인 집이 있다. 평면·가구·잰 줄·메모·3D가 함께 바뀌고, 타입마다 따로 기억한다 */
+const _setTurn = setTurn; setTurn = function (to) { _setTurn(to); webSync(); };
+const _openPlan = openPlan; openPlan = function (...a) { _openPlan(...a); webSync(); };
+function flipPlan() {
+  const o = turnOf(); closePops(); setTurn({ f: o.f ? 0 : 1, r: (4 - o.r) % 4 });
+  toast(turnOf().f ? (S.items.length ? '좌우를 반전했어요. 놓은 가구도 함께 바뀌었어요' : '좌우를 반전했어요. 한 번 더 누르면 원래대로 돌아가요') : '좌우를 원래대로 돌렸어요', 2400);
+}
 function popTurn() {
-  const p = $('popTurn'), on = p.classList.contains('on'); closePops(); if (on) return; const o = turnOf(), T = [['-1', '왼쪽으로', `<span style="transform:scaleX(-1);display:flex">${ic('turn')}</span>`], ['1', '오른쪽으로', ic('turn')], ['f', '좌우 반대로', ic('flip')], ['0', '원래대로', ic('undo')]];
+  const p = $('popTurn'), on = p.classList.contains('on'); closePops(); if (on) return; const o = turnOf(), T = [['-1', '왼쪽으로', `<span style="transform:scaleX(-1);display:flex">${ic('turn')}</span>`], ['1', '오른쪽으로', ic('turn')], ['f', '좌우 반전', ic('flip')], ['0', '원래대로', ic('undo')]];
   p.innerHTML = `<h4>평면 돌리기</h4><div class="tn">${T.map(([k, n, i]) => `<button class="btn" data-r="${k}"${k === '0' && !o.f && !o.r ? ' disabled' : ''}>${i}${n}</button>`).join('')}</div>`; p.classList.add('on');
   p.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const o = turnOf(), r = b.dataset.r; setTurn(r === '0' ? NO_TURN : r === 'f' ? { f: o.f ? 0 : 1, r: (4 - o.r) % 4 } : { f: o.f, r: (o.r + +r + 4) % 4 }); popTurn(); popTurn(); });
   const a = $('rTurn').getBoundingClientRect(), r = $('rail').getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, side = r.height > r.width; p.style.right = 'auto';
@@ -94,7 +101,7 @@ const _load = loadFile; loadFile = async function (f) { // 예전 파일도 위�
 helpSheet = function () {
   const touch = matchMedia('(pointer:coarse)').matches, H = touch ? [['one', '가구 끌기', '한 손가락으로 끌면 벽에 착 붙고 남은 거리가 보여요'], ['turn', '두 손가락으로 비틀기', '고른 가구 위에서 비틀면 돌아가요. 위쪽 동그라미를 끌어도 돼요'], ['pinch', '벌리고 오므리기', '크게·작게 봐요. 두 번 톡 누르면 확대, 한 번 더 하면 전체'], ['tap2', '두 손가락 톡', '방금 한 일을 되돌려요. 세 손가락 톡은 다시 하기'], ['hold', '길게 누르기', '여러 개를 골라 한꺼번에 옮기고 줄을 맞춰요'], ['pen', '메모', '메모를 켜고 평면 위에 바로 써요']]
     : [['one', '가구 끌기', '목록에서 끌어다 놓고, 놓은 가구도 끌어서 옮겨요. 벽에 착 붙고 남은 거리가 보여요'], ['turn', '가구 돌리기', '고른 가구 위쪽 동그라미를 끌거나 R을 눌러요'], ['pinch', '크게·작게·옮기기', '휠을 굴리면 크게·작게, 빈 곳을 끌면 화면이 움직여요. 두 번 누르면 확대, 한 번 더 하면 전체'], ['undo', '되돌리기', 'Ctrl+Z. 다시 하기는 Ctrl+Y'], ['hold', '여러 개 고르기', 'Shift를 누른 채 하나씩 누르거나, ‘여러 개’를 켜고 끌어서 묶어요'], ['tune', '자판으로', '화살표는 1cm(Shift와 함께 10cm)씩, Delete는 지우기, Ctrl+D는 복제. Alt를 누르고 끌면 벽에 붙지 않아요']];
-  const C = [['aim', '3D에서 가운데 맞추기', '보고 싶은 자리를 두 번 누르면 그 자리가 가운데로 와요'], ['cube', '나란히 보기', '평면을 움직이면 3D가 바로 따라와요. 3D에서도 가구를 고르고 끌 수 있어요'], ['dim', '실치수', '방 안 치수를 켜고 꺼요. 99㎡는 직접 잰 값이에요'], ['flip', '평면 돌리기', '옆으로 돌리거나 좌우를 바꿔서 우리 집 방향에 맞춰요'], ['closet', '기본 붙박이장·보일러', '평면에서 그 자리를 누르면 있음과 없음이 바뀌어요. 키친핏 장은 ‘꾸미기’에서 넣어요'], ['moon', '밤으로 보기', '방 이름 위 전구나 3D 방 바닥을 누르면 그 방 불이 켜지고 꺼져요'], ['bulb', '조명 켜고 끄기', '놓은 조명을 고르면 ‘불 끄기’가 나와요. 상세에서 빛 색과 밝기도 바꿔요'], ['sofa', '소파', '상세에서 천·가죽을 고르고, 리클라이너는 눕혀 볼 수 있어요'], ['door', '붙박이장·시스템장', '장을 고르고 상세를 누르면 칸마다 안쪽을 고르고, 벽 사이를 꽉 채울 수 있어요'], ['stack', '위에 올려놓기', '전자레인지·모니터는 조리대나 책상 위에 놓으면 높이가 맞춰져요'], ['walk', '통로 점검', '현관에서 각 방까지 60cm·80cm 폭으로 걸어갈 수 있는지 색으로 보여 줘요'], ['reset', '초기화', '가구만, 또는 전부 처음으로 되돌려요']];
+  const C = [['aim', '3D에서 가운데 맞추기', '보고 싶은 자리를 두 번 누르면 그 자리가 가운데로 와요'], ['cube', '나란히 보기', '평면을 움직이면 3D가 바로 따라와요. 3D에서도 가구를 고르고 끌 수 있어요'], ['dim', '실치수', '방 안 치수를 켜고 꺼요. 99㎡는 직접 잰 값이에요'], ['flip', '좌우 반전', '같은 타입이라도 좌우가 반대인 집이 있어요. 누르면 평면·가구·3D가 함께 바뀌고, 한 번 더 누르면 돌아와요. 옆으로 돌리기는 ‘보기’에 있어요'], ['closet', '기본 붙박이장·보일러', '평면에서 그 자리를 누르면 있음과 없음이 바뀌어요. 키친핏 장은 ‘꾸미기’에서 넣어요'], ['moon', '밤으로 보기', '방 이름 위 전구나 3D 방 바닥을 누르면 그 방 불이 켜지고 꺼져요'], ['bulb', '조명 켜고 끄기', '놓은 조명을 고르면 ‘불 끄기’가 나와요. 상세에서 빛 색과 밝기도 바꿔요'], ['sofa', '소파', '상세에서 천·가죽을 고르고, 리클라이너는 눕혀 볼 수 있어요'], ['door', '붙박이장·시스템장', '장을 고르고 상세를 누르면 칸마다 안쪽을 고르고, 벽 사이를 꽉 채울 수 있어요'], ['stack', '위에 올려놓기', '전자레인지·모니터는 조리대나 책상 위에 놓으면 높이가 맞춰져요'], ['walk', '통로 점검', '현관에서 각 방까지 60cm·80cm 폭으로 걸어갈 수 있는지 색으로 보여 줘요'], ['reset', '초기화', '가구만, 또는 전부 처음으로 되돌려요']];
   sheet('이렇게 쓰세요', '', `<div class="help">${H.concat(C).map(([i, b, s]) => `<div>${ic(i)}<p><b>${b}</b><span>${s}</span></p></div>`).join('')}</div>`);
 };
 
@@ -105,6 +112,6 @@ async function checkVer() {
   try { const r = await fetch('version.txt?t=' + verT, { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (!/^[0-9a-f]{10}$/.test(v) || v === VER || $('newver')) return; const d = document.createElement('div'); d.id = 'newver'; d.setAttribute('role', 'status'); d.innerHTML = '<span>새 버전이 나왔어요</span><button>새로 열기</button>'; d.querySelector('button').onclick = () => { save(); location.replace(location.pathname + '?v=' + v); }; body.appendChild(d); } catch (e) {} // 인터넷이 없으면 그냥 씀
 }
 
-$('rReal').onclick = toggleReal; $('rTurn').onclick = popTurn; $('bReset').onclick = () => { closePops(); resetSheet(); }; webSync();
+$('rReal').onclick = toggleReal; $('rFlip').onclick = flipPlan; $('rTurn').onclick = popTurn; $('bReset').onclick = () => { closePops(); resetSheet(); }; webSync();
 const tookOld = takeOld(); webLast(); if (tookOld) setTimeout(() => toast('예전에 놓은 가구를 A안에 옮겨 두었어요', 3200), 700);
 checkVer(); setInterval(checkVer, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); });

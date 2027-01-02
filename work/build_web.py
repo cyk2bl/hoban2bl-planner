@@ -24,6 +24,9 @@ js6 = sub(R('app/6_화면.js'), [
     ("const p = innerWidth < innerHeight * 1.02;", "const p = webPort();"),
     ("const saveOpt = () => store.set('opt', S.opt),", "const saveOpt = () => { store.set('opt', S.opt); webSync(); },"),
     (".closest('.pop,#bView,#bSave,#bNight')", ".closest('.pop,#bView,#bSave,#bNight,#rTurn')"),
+    ('data-r="f">${ic(\'flip\')}반대로<', 'data-r="f">${ic(\'flip\')}좌우 반전<'),
+    ("'타입마다 배치안을 세 개(A·B·C)까지 만들 수 있어요.'", "'타입마다 배치안을 세 개(A·B·C)까지 만들 수 있어요. 우리 집이 그림과 좌우가 반대면, 고른 뒤 ‘좌우 반전’을 누르세요.'"),
+    ("g.scale(k, k); Plan2D.draw(g, planData(t.id), {", "g.scale(k, k); if (getTurn(t.id).f) { g.translate(t.imgW, 0); g.scale(-1, 1); } Plan2D.draw(g, planData(t.id), {"),  # 반전해 둔 타입은 고르는 그림도 반전
     ('<span class="dot" style', '<span class="cdot" style'),  # 단지 앱이 .dot 색을 덮어써서 이름을 바꿈
     ("배치는 이 아이패드에 자동으로 저장돼요. 사파리 기록을 지우면 함께 지워지니, 다 되면 파일로 한 번 보관해 두세요. 휴대폰·컴퓨터용 시뮬레이터에서 저장한 파일도 열 수 있어요.",
      "배치는 이 기기에 자동으로 저장돼요. 인터넷 사용 기록을 지우면 함께 지워지니, 다 되면 파일로 한 번 보관해 두세요. 아이패드용에서 저장한 파일과 예전 파일도 열 수 있어요."),
@@ -41,7 +44,7 @@ html = sub(R('app/화면.html'), [
     ('aria-label="사용법">%help%</button>', 'title="사용법" aria-label="사용법">%help%' + lb('사용법')),
     ('aria-label="보기 설정">%tune%</button>', 'title="보기 설정" aria-label="보기 설정">%tune%' + lb('보기') + '<button class="ic" id="bReset" title="초기화" aria-label="초기화">%reset%' + lb('초기화')),
     ('aria-label="저장과 공유">%share%</button>', 'title="저장과 공유" aria-label="저장과 공유">%share%' + lb('저장')),
-    ('<button id="rPath">%walk%통로</button>', '<button id="rPath">%walk%통로</button><hr><button id="rReal" aria-pressed="false">%dim%실치수</button><button id="rTurn">%turn%돌리기</button>'),
+    ('<button id="rPath">%walk%통로</button>', '<button id="rPath">%walk%통로</button><hr><button id="rReal" aria-pressed="false">%dim%실치수</button><button id="rFlip" aria-pressed="false">%flip%좌우 반전</button><button id="rTurn">%turn%돌리기</button>'),
     ('<div class="pop" id="popSave"></div>', '<div class="pop" id="popSave"></div><div class="pop" id="popTurn"></div>'),
     ('%%WALK%%', R('부품/걷기단추.html')),
 ], '화면.html')

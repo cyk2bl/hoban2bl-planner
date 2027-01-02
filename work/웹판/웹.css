@@ -6,9 +6,10 @@
 @media(max-width:880px){#bar .ic{width:39px}}@media(max-width:720px){#bar .ic{width:36px}}
 .vm-split:not(.port) #rail{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}.vm-split:not(.port) #rail button{flex:none}
 @media(max-width:1300px){.vm-split:not(.port) #rail button{width:46px}}
+.port.vm-split:not(.ph) #rail{max-height:calc(100% - 10px);overflow-y:auto;scrollbar-width:none}.port.vm-split:not(.ph) #rail button{height:40px;flex:none}.port.vm-split:not(.ph) #rail hr{flex:none;margin:2px 8px}
 @media(max-height:640px){#rail button{height:38px}#rail button .i{width:18px;height:18px}#rail hr{margin:1px 8px}}
 .btn[disabled]{opacity:.4;pointer-events:none}
-#popTurn{width:290px}.tn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pop .tn .btn{margin:0;padding:0 10px}
+#popTurn{width:300px}.tn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#rFlip{white-space:nowrap;letter-spacing:-.3px;word-spacing:-1px}.pop .tn .btn{margin:0;padding:0 10px}
 .rs .tg:first-of-type{border-top:0}.rs .seg button{flex:1;padding:0 6px}
 #newver{position:fixed;left:50%;bottom:calc(76px + var(--sab));transform:translateX(-50%);z-index:75;display:flex;align-items:center;gap:12px;background:#2f2823;color:#fff;border-radius:22px;padding:6px 6px 6px 18px;font-weight:600;font-size:14.5px;box-shadow:var(--sh);white-space:nowrap}#newver button{height:36px;padding:0 15px;border-radius:18px;background:var(--primary);color:#fff;font-weight:700}
 
@@ -26,6 +27,8 @@
 .ph #mini{border-radius:0;padding:2px 3px;box-shadow:none;justify-content:space-between}.ph #mini button{flex:1 1 0;width:auto;min-width:0;height:45px;letter-spacing:-.3px}
 .ph #ctx,.ph.vm-split:not(.port) #ctx{bottom:56px;width:calc(100% - 16px);max-width:none;padding:6px;gap:4px;border-radius:13px}.ph #ctx>span{font-size:13.5px;line-height:1.35;flex:1;text-align:left;padding:2px 4px}.ph #ctx>span small{display:block;margin:0}.ph #ctx .btn{height:38px;padding:0 11px;font-size:13.5px}.ph #ctx .ic{width:36px;height:36px}.ph #ctx.memo{gap:2px}.ph #ctx .ink{width:24px;height:24px;margin:2px}.ph #ctx .pen{width:28px;height:34px}.ph #ctx .pen i{width:18px}.ph #ctx.memo .ic{width:33px}.ph #ctx.memo .btn.pri{padding:0 9px}.ph #ctx .seg button{height:32px;min-width:0;padding:0 8px;font-size:13px}
 .ph #hint,.ph.vm-split:not(.port) #hint{bottom:58px;padding:7px 14px;font-size:13.5px;border-radius:12px}.ph #hint small{font-size:12px}
+/* 휴대폰 세로: 아랫줄이 꽉 차서 돌리기는 ‘보기’ 안에만 두고, 그 자리에 좌우 반전을 둔다 */
+.ph.port #rTurn{display:none}.ph.port #rFlip{flex:1.15 1 0;letter-spacing:-.7px;word-spacing:-2px}
 /* 아래 목록: 화면의 3분의 1을 넘지 않게, 상세는 절반 아래 */
 .ph .tabs button{height:42px;font-size:14px}
 .ph.port #panel{height:40%}.ph.port.tall #panel{height:44%}.ph.port.furn:not(.nopanel) #panel{height:auto}.ph.port.nopanel #panel,.ph.port.tall.nopanel #panel{height:calc(43px + var(--sab))}
@@ -40,7 +43,7 @@
 .ph #c3{left:0;right:0;bottom:0;transform:none;max-width:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:2px 4px;gap:0;justify-content:space-between}.ph #c3 button{height:44px;padding:0 7px;font-size:13px;letter-spacing:-.3px;border-radius:9px}.ph #c3 #bDark{display:none}.ph #c3 label{padding:0 4px;gap:4px;font-size:12px}.ph #c3 input{width:58px}
 .ph #bCamAll{bottom:58px;height:38px;font-size:13px}.ph .walkpad{right:10px;bottom:58px;grid-template-columns:repeat(3,50px);gap:6px}.ph .walkpad button{height:50px}.ph .walkhint{font-size:13px;padding:8px 14px}
 /* 펼침 창 */
-.ph .pop{right:8px;width:min(340px,calc(100% - 16px));top:calc(98px + var(--sat));max-height:calc(100% - 110px - var(--sat));padding:12px 14px;border-radius:15px}.ph.low .pop{top:calc(52px + var(--sat));max-height:calc(100% - 60px)}.ph #popTurn{width:270px}
+.ph .pop{right:8px;width:min(340px,calc(100% - 16px));top:calc(98px + var(--sat));max-height:calc(100% - 110px - var(--sat));padding:12px 14px;border-radius:15px}.ph.low .pop{top:calc(52px + var(--sat));max-height:calc(100% - 60px)}.ph #popTurn{width:300px}
 .ph #toast{top:calc(98px + var(--sat));font-size:13.5px;padding:8px 15px;width:max-content}.ph.low #toast{top:56px}
 .ph #veil{padding:10px}.ph .sheet{border-radius:18px}.ph .sheet header{padding:14px 10px 6px 18px}.ph .sheet header h2{font-size:19px}.ph .sheet header p{font-size:13px}.ph .sheet .in{padding:6px 14px 18px}.ph .types{grid-template-columns:1fr 1fr;gap:9px}.ph .types button{padding:8px;border-radius:13px}.ph .types b{font-size:15.5px;margin-top:4px}.ph .types small{font-size:11.5px;display:block;letter-spacing:-.3px}.ph .types em{font-size:11.5px;margin-top:6px}.ph .help{grid-template-columns:1fr}.ph .help div{padding:9px 0;gap:12px}
 .ph #newver{bottom:calc(108px + var(--sab))}
